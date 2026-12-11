@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calendario Académico 2026 · propuesta de mejoras</title>
+<meta name="description" content="El calendario académico 2026 de la UNISAL con el mismo diseño de siempre y algunas mejoras: día de la semana, la lista desde hoy, vista de calendario, suscripción y descarga en PDF.">
+<meta name="claude:search" content="Calendario académico 2026 de la UNISAL con su diseño actual (barra azul oscuro, casillas para filtrar, tablas por mes con filas pintadas por tipo) y mejoras funcionando: día de la semana en cada fecha, la lista empieza en la fecha de hoy y lo que ya pasó va al fondo, vista lista o calendario con íconos, sumar las fechas al calendario del teléfono y descarga en PDF de cada vista.">
+<style>
+/* VOICE work: el calendario que la UNISAL ya conoce, con mejoras que no cambian su cara
+   IDEA misma barra, mismas casillas, mismas filas pintadas; lo nuevo entra en el mismo idioma visual
+   PICTURE la tabla por mes de siempre, empezando por el día de hoy y con "ya pasó" al fondo; o la grilla del mes
+   COLOUR los del calendario actual: barra #2c3e50, barra de filtros #ecf0f1, filas #d6eaf8 / #ffd9c8 / #d5f5e3, destacado #08b4f4
+   TYPE Arial negrita, como el actual
+   LAYOUT barra de título + barra de filtros a todo el ancho, tabla centrada sobre gris claro; en el teléfono la tabla ocupa todo */
+:root{color-scheme:light;
+ --navy:#2c3e50;--navy2:#34495e;--bar:#ecf0f1;--page:#f5f5f5;--line:#bdc3c7;--hl:#08b4f4;
+ --r-ac:#d6eaf8;--r-fe:#ffd9c8;--r-ev:#d5f5e3;
+ --k-ac:#34a8e0;--k-fe:#de0513;--k-ev:#38a934}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--page);color:#000;font:700 15px/1.4 Arial,Helvetica,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+svg{display:block;flex:none}
+
+.tit{background:var(--navy);color:#fff;text-align:center;padding:15px 16px 12px}
+.tit h1{margin:0;font-size:24px;line-height:1.2}
+.tit p{margin:4px 0 0;font-size:13px;font-weight:400;color:#d5dde3}
+.leg{background:var(--bar);border-bottom:2px solid var(--line);padding:12px 16px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 30px}
+.leg label{display:inline-flex;align-items:center;gap:6px;cursor:pointer;min-height:32px}
+.leg input{width:16px;height:16px;margin:0;accent-color:var(--k)}
+.leg span{color:var(--k)}
+.tools{background:var(--bar);border-bottom:1px solid var(--line);padding:8px 16px 10px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 12px;font-size:14px}
+.seg{display:inline-flex;border:2px solid var(--navy);border-radius:4px;overflow:hidden}
+.seg button{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 14px;border:0;background:#fff;color:var(--navy);font-weight:700;cursor:pointer}
+.seg button+button{border-left:2px solid var(--navy)}
+.seg button[aria-pressed=true]{background:var(--navy);color:#fff}
+.btn{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 14px;border-radius:4px;border:2px solid var(--navy);background:#fff;color:var(--navy);font-weight:700;cursor:pointer}
+.btn.dk{background:var(--navy);color:#fff}
+.btn:disabled{opacity:.6;cursor:progress}
+.sub{position:relative}
+.menu{position:absolute;z-index:5;top:calc(100% + 6px);left:50%;transform:translateX(-50%);background:#fff;border:1px solid var(--line);border-radius:4px;box-shadow:0 6px 18px #0000002e;min-width:250px;padding:6px;display:grid}
+.menu[hidden]{display:none}
+.menu a,.menu button{display:block;text-align:left;padding:10px 12px;border:0;background:none;color:var(--navy);text-decoration:none;cursor:pointer;border-radius:3px;font-weight:700}
+.menu a:hover,.menu button:hover{background:var(--bar)}
+.menu small{display:block;font-weight:400;color:#4a5866;font-size:12.5px}
+.try{display:inline-flex;gap:6px;align-items:center;font-weight:400;color:#34495e;font-size:13px}
+.try input{min-height:34px;border:1px solid var(--line);border-radius:4px;background:#fff;padding:0 6px}
+.msg{flex-basis:100%;text-align:center;font-weight:400;font-size:13px;color:#34495e;margin:0}
+.msg:empty{display:none}
+
+main{padding:20px 12px 48px}
+.wrap{max-width:900px;margin:0 auto}
+table.cal{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);box-shadow:0 4px 6px #0000001a;margin-bottom:18px}
+.cal th{background:var(--navy);color:#fff;text-transform:uppercase;font-weight:900;font-size:16px;text-align:center;padding:10px}
+.cal th small{font-weight:400;text-transform:none;color:#d5dde3;margin-left:8px;font-size:13px}
+.cal th.now{background:var(--hl);color:#062433}.cal th.now small{color:#062433}
+.cal th.past{background:#7f8c8d}
+.cal td{padding:10px;border:1px solid var(--line);vertical-align:top}
+.cal td:first-child{width:24%}
+.cal tr.r td{transition:background-color .3s ease}
+.cal tr.ac td{background:var(--r-ac)}.cal tr.fe td{background:var(--r-fe)}.cal tr.ev td{background:var(--r-ev)}
+.cal tr.hl td{background:var(--hl)}
+.cal tr.r:hover td{background:#565656;color:#fff}
+.cal tr.dim td{opacity:.55}
+.empty td{background:#fff!important;font-weight:400;color:#4a5866}
+details.past{margin-top:6px}
+details.past summary{list-style:none;cursor:pointer;background:#7f8c8d;color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:46px;text-transform:uppercase;font-weight:900}
+details.past summary::-webkit-details-marker{display:none}
+details.past summary small{font-weight:400;font-size:13px;text-transform:none}
+details.past summary::after{content:"Ver";font-size:13px;border:1.5px solid #fff;border-radius:3px;padding:3px 10px;text-transform:none;font-weight:700}
+details.past[open] summary::after{content:"Ocultar"}
+details.past[open] summary{margin-bottom:12px}
+.foot{font-weight:400;font-size:13px;color:#4a5866;margin:20px auto 0;max-width:900px;line-height:1.5}
+
+.mstrip{display:flex;gap:4px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px}
+.mstrip button{flex:none;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:3px;background:#fff;cursor:pointer;font-weight:700;color:var(--navy)}
+.mstrip button.old{color:#7f8c8d;border-style:dashed}
+.mstrip button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.mhead{background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:6px 6px 6px 12px}
+.mhead h2{margin:0;font-size:17px;font-weight:900}
+.arrows{display:flex;gap:4px}
+.arrows button{width:40px;height:36px;border:1px solid #ffffff66;border-radius:3px;background:transparent;color:#fff;cursor:pointer;font-size:20px;line-height:1}
+.arrows button:disabled{opacity:.35;cursor:default}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) repeat(2,minmax(0,.6fr));background:#fff;border-left:1px solid var(--line);box-shadow:0 4px 6px #0000001a}
+.grid .wd{background:var(--navy2);color:#fff;font-size:13px;padding:6px 8px}
+.cell{min-height:104px;border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:5px;display:flex;flex-direction:column;gap:3px;background:#fff;cursor:pointer;text-align:left;font-size:13px}
+.cell.out{background:#fafafa;cursor:default}
+.cell.past{opacity:.45}
+.cell.today{box-shadow:inset 0 0 0 3px var(--hl)}
+.cell.sel{background:#f0f6fa}
+.cell .d{font-size:14px}
+.cell.today .d b{background:var(--hl);color:#062433;padding:0 5px;border-radius:2px}
+.ev{display:block;font-size:11.5px;line-height:1.25;padding:2px 5px;background:var(--rc);border:1px solid #0000001a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.more{font-size:11.5px;color:#4a5866}
+.day{margin-top:16px}
+@media(max-width:640px){
+ .tit h1{font-size:20px}
+ .leg{gap:4px 18px}
+ main{padding:12px 0 40px}
+ .cal td:first-child{width:34%}
+ .cal td{padding:8px}
+ .cell{min-height:58px;padding:3px}
+ .ev{font-size:0;height:7px;padding:0;border:0}
+ .grid .wd{font-size:11px;padding:5px 3px}
+ .mstrip{padding-inline:8px}
+ .foot{padding:0 12px}
+}
+
+/* hojas para el PDF, se arman fuera de la pantalla */
+.ps{background:#fff;display:flex;flex-direction:column;overflow:hidden;font:700 9pt/1.35 Arial,Helvetica,sans-serif;color:#000}
+.ps.por{width:210mm;height:297mm;padding:12mm 14mm 10mm}
+.ps.lan{width:297mm;height:210mm;padding:10mm 12mm 8mm}
+.ps .pb{flex:1;min-height:0;overflow:hidden}
+.ps .pf{display:flex;justify-content:space-between;font-size:7.5pt;font-weight:400;color:#4a5866;border-top:.3mm solid var(--line);padding-top:2mm;margin-top:3mm}
+.ps .tit{padding:4mm 4mm 3.4mm}.ps .tit h1{font-size:16pt}.ps .tit p{font-size:8pt;margin-top:1mm}
+.ps .leg{padding:2.4mm;gap:1mm 7mm;border-bottom-width:.5mm;margin-bottom:4mm}
+.ps .leg span{font-size:9pt}
+.ps .leg i{display:inline-block;width:3.2mm;height:3.2mm;border-radius:.6mm;background:var(--k);margin-right:1.6mm;vertical-align:-.4mm}
+.ps table.cal{box-shadow:none;margin-bottom:3.6mm}
+.ps .cal th{padding:1.8mm 2.4mm;font-size:9pt}.ps .cal th small{font-size:7.5pt}
+.ps .cal td{padding:1.6mm 2.4mm;border-width:.25mm}
+.ps .mhead{padding:2.4mm 3mm}.ps .mhead h2{font-size:14pt}.ps .mhead p{margin:0;font-weight:400;font-size:8pt;text-align:right}
+.ps .grid{box-shadow:none;border-left-width:.25mm}
+.ps .grid .wd{font-size:8pt;padding:1.2mm 2mm}
+.ps .cell{min-height:0;height:var(--ch);padding:1.2mm;gap:.7mm;font-size:8pt;border-right-width:.25mm;border-bottom-width:.25mm;cursor:default;overflow:hidden}
+.ps .cell .d{font-size:9pt}
+.ps .ev{font-size:6.5pt;white-space:normal;line-height:1.15;padding:.4mm 1mm;height:auto;border-width:.2mm}
+.ps .key{display:flex;gap:6mm;margin-top:2.6mm;font-size:7.5pt}
+.ps .key i{display:inline-block;width:3mm;height:3mm;background:var(--rc);border:.2mm solid #0000002a;margin-right:1.4mm;vertical-align:-.5mm}
+</style>
+</head>
+<body>
+<header class="tit">
+ <h1>Calendario Académico 2026</h1>
+ <p>Actualizado el jueves 15 de octubre de 2026 · versión de prueba con mejoras</p>
+</header>
+<div class="leg" role="group" aria-label="Mostrar por tipo" id="leg"></div>
+<div class="tools">
+ <div class="seg" role="group" aria-label="Vista">
+  <button type="button" data-view="lista" aria-pressed="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.3" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="4.5" cy="18" r="1.3" fill="currentColor" stroke="none"/></svg>Lista</button>
+  <button type="button" data-view="calendario" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="1.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M7.5 14h2M11 14h2M14.5 14h2M7.5 17h2M11 17h2" stroke-width="2"/></svg>Calendario</button>
+ </div>
+ <div class="sub">
+  <button type="button" class="btn dk" id="b-sub" aria-expanded="false" aria-controls="m-sub">Sumar a mi calendario</button>
+  <div class="menu" id="m-sub" hidden></div>
+ </div>
+ <button type="button" class="btn" id="b-pdf">Descargar PDF</button>
+ <label class="try">Probar con otra fecha <input type="date" id="today" min="2026-01-01" max="2027-03-31"></label>
+ <p class="msg" id="msg" role="status"></p>
+</div>
+
+<main>
+ <div class="wrap" id="view"></div>
+ <p class="foot">Versión de prueba con las fechas del calendario 2026 publicado. Suma el día de la semana, la lista en orden desde hoy con lo que ya pasó al final, la vista de calendario, la opción de sumar las fechas al teléfono y la descarga en PDF. Los colores, la letra, las tablas por mes y las casillas son los de siempre.</p>
+</main>
+
+<script>
+{
+const DATA=[{"y":2026,"m":1,"t":"Año Nuevo","c":"fe","a":"2026-01-01"},{"y":2026,"m":2,"t":"Inscripción a exámenes finales","c":"ac","mode":"d","a":"2026-02-02"},{"y":2026,"m":2,"t":"Pedido de Equivalencias 1º Cuatrimestre (hasta el 6 de marzo)","c":"ac","mode":"d","a":"2026-02-02"},{"y":2026,"m":2,"t":"Feb-Mzo 1º llamado - Exámenes finales","c":"ac","a":"2026-02-09","b":"2026-02-20"},{"y":2026,"m":2,"t":"Reunión Consejo Académico Facultad de Psicología","c":"ac","a":"2026-02-10"},{"y":2026,"m":2,"t":"Carnaval","c":"fe","a":"2026-02-16"},{"y":2026,"m":2,"t":"Carnaval","c":"fe","a":"2026-02-17"},{"y":2026,"m":2,"t":"Feb-Mzo 2º llamado - Exámenes finales","c":"ac","a":"2026-02-23","b":"2026-03-06"},{"y":2026,"m":2,"t":"Reunión Consejo Académico Facultad de Ciencias Sociales","c":"ac","a":"2026-02-23"},{"y":2026,"m":2,"t":"Reunión Consejo Académico Facultad de Derecho","c":"ac","a":"2026-02-26"},{"y":2026,"m":2,"t":"Reunión Consejo Superior","c":"ac","a":"2026-02-27"},{"y":2026,"m":3,"t":"Reuniones con personal docente por facultades","c":"ac","a":"2026-03-02","b":"2026-03-06"},{"y":2026,"m":3,"t":"Inscripción a materias 1º Cuatrimestre","c":"ac","a":"2026-03-02","b":"2026-03-13"},{"y":2026,"m":3,"t":"Semana del Ingresante","c":"ac","a":"2026-03-02","b":"2026-03-06"},{"y":2026,"m":3,"t":"Inicio 1º Cuatrimestre","c":"ac","hl":1,"a":"2026-03-09"},{"y":2026,"m":3,"t":"Primer llamado a solicitud de becas","c":"ac","a":"2026-03-10","b":"2026-03-31"},{"y":2026,"m":3,"t":"Reunión Consejo Académico Facultad de Psicología","c":"ac","a":"2026-03-10"},{"y":2026,"m":3,"t":"Reunión Consejo Académico Facultad de Derecho","c":"ac","a":"2026-03-12"},{"y":2026,"m":3,"t":"Cierre de inscripciones 2026 (sujeto a cupo)","c":"ac","a":"2026-03-13"},{"y":2026,"m":3,"t":"Semana de la Memoria por la Verdad y la Justicia","c":"ac","a":"2026-03-23","b":"2026-03-27"},{"y":2026,"m":3,"t":"Día no laborable con fines turísticos","c":"fe","a":"2026-03-23"},{"y":2026,"m":3,"t":"Día Nacional de la Memoria por la Verdad y la Justicia","c":"fe","a":"2026-03-24"},{"y":2026,"m":3,"t":"Reunión Consejo Académico Facultad de Ciencias Sociales","c":"ac","a":"2026-03-30"},{"y":2026,"m":4,"t":"Llamado a exámenes sujeto al pedido de las Facultades","c":"ac","a":"2026-04-01","b":"2026-04-30"},{"y":2026,"m":4,"t":"Día del Veterano y de los Caídos en la Guerra de Malvinas","c":"fe","a":"2026-04-02"},{"y":2026,"m":4,"t":"Jueves Santo","c":"fe","a":"2026-04-02"},{"y":2026,"m":4,"t":"Viernes Santo","c":"fe","a":"2026-04-03"},{"y":2026,"m":4,"t":"Conmemoración de la fundación de la ciudad de Bahía Blanca","c":"fe","a":"2026-04-11"},{"y":2026,"m":4,"t":"Reunión Consejo Académico Facultad de Psicología","c":"ac","a":"2026-04-14"},{"y":2026,"m":4,"t":"Reunión Consejo Académico Facultad de Derecho","c":"ac","a":"2026-04-16"},{"y":2026,"m":4,"t":"Reunión Consejo Académico Facultad de Ciencias Sociales","c":"ac","a":"2026-04-20"},{"y":2026,"m":4,"t":"Reunión Consejo Superior","c":"ac","a":"2026-04-24"},{"y":2026,"m":4,"t":"Elecciones Unisal 2026 (fecha a definir)","c":"ev","mode":"x","a":"2026-04-28","raw":"A definir"},{"y":2026,"m":5,"t":"Día del Trabajador","c":"fe","a":"2026-05-01"},{"y":2026,"m":5,"t":"Reunión Consejo Académico Facultad de Derecho","c":"ac","a":"2026-05-14"},{"y":2026,"m":5,"t":"Colación de Grado","c":"ac","a":"2026-05-15"},{"y":2026,"m":5,"t":"Día del Docente Universitario (Día laborable)","c":"fe","a":"2026-05-15"},{"y":2026,"m":5,"t":"Reunión Consejo Académico Facultad de Ciencias Sociales","c":"ac","a":"2026-05-18"},{"y":2026,"m":5,"t":"Reunión Consejo Académico Facultad de Psicología","c":"ac","a":"2026-05-19"},{"y":2026,"m":5,"t":"Día de María Auxiliadora","c":"fe","a":"2026-05-24"},{"y":2026,"m":5,"t":"Día de la Revolución de Mayo","c":"fe","a":"2026-05-25"},{"y":2026,"m":6,"t":"Límite entrega certificado de secundario concluido","c":"ac","a":"2026-06-08"},{"y":2026,"m":6,"t":"Reunión Consejo Académico Facultad de Psicología","c":"ac","a":"2026-06-09"},{"y":2026,"m":6,"t":"Reunión Consejo Académico Facultad de Derecho","c":"ac","a":"2026-06-11"},{"y":2026,"m":6,"t":"Reunión Consejo Académico Facultad de Ciencias Sociales","c":"ac","a":"2026-06-15"},{"y":2026,"m":6,"t":"Paso a la Inmortalidad del General Martín Miguel de Güemes","c":"fe","a":"2026-06-15"},{"y":2026,"m":6,"t":"Carga de regularidad 1º Cuatrimestre","c":"ac","mode":"h","a":"2026-06-20"},{"y":2026,"m":6,"t":"Paso a la Inmortalidad del General Manuel Belgrano","c":"fe","a":"2026-06-20"},{"y":2026,"m":6,"t":"Reunión Consejo Superior","c":"ac","a":"2026-06-26"},{"y":2026,"m":6,"t":"Finalización 1º Cuatrimestre","c":"ac","hl":1,"a":"2026-06-26"},{"y":2026,"m":7,"t":"Inscripción a exámenes finales","c":"ac","mode":"d","a":"2026-07-01"},{"y":2026,"m":7,"t":"Pedido de Equivalencias 2º Cuatrimestre (hasta 7 de agosto)","c":"ac","mode":"d","a":"2026-07-01"},{"y":2026,"m":7,"t":"Apertura inscripciones 2º cuatrimestre (sujeto a cupo)","c":"ac","a":"2026-07-01"},{"y":2026,"m":7,"t":"Jul-Ago 1º llamado - Exámenes finales","c":"ac","a":"2026-07-06","b":"2026-07-17"},{"y":2026,"m":7,"t":"Día de la Independencia","c":"fe","a":"2026-07-09"},{"y":2026,"m":7,"t":"Día no laborable con fines turísticos","c":"fe","a":"2026-07-10"},{"y":2026,"m":7,"t":"Reunión Consejo Académico Facultad de Ciencias Sociales","c":"ac","a":"2026-07-13"},{"y":2026,"m":7,"t":"Reunión Consejo Académico Facultad de Psicología","c":"ac","a":"2026-07-14"},{"y":2026,"m":7,"t":"Reunión Consejo Académico Facultad de Derecho","c":"ac","a":"2026-07-16"},{"y":2026,"m":7,"t":"Receso invernal","c":"ac","a":"2026-07-20","b":"2026-07-31"},{"y":2026,"m":8,"t":"Jul-Ago 2º llamado - Exámenes finales","c":"ac","a":"2026-08-03","b":"2026-08-14"},{"y":2026,"m":8,"t":"Inscripción a Materias 2º Cuatrimestre","c":"ac","a":"2026-08-10","b":"2026-08-21"},{"y":2026,"m":8,"t":"Reuniones con personal docente por facultades","c":"ac","a":"2026-08-10","b":"2026-08-14"},{"y":2026,"m":8,"t":"Semana del Ingresante (2do cuatrimestre)","c":"ac","a":"2026-08-10","b":"2026-08-14"},{"y":2026,"m":8,"t":"Reunión Consejo Académico Facultad de Psicología","c":"ac","a":"2026-08-11"},{"y":2026,"m":8,"t":"Reunión Consejo Superior","c":"ac","a":"2026-08-14"},{"y":2026,"m":8,"t":"Nacimiento de San Juan Bosco","c":"fe","a":"2026-08-16"},{"y":2026,"m":8,"t":"Segundo llamado a solicitud de becas","c":"ac","a":"2026-08-17","b":"2026-08-31"},{"y":2026,"m":8,"t":"Paso a la Inmortalidad del General José de San Martín","c":"fe","a":"2026-08-17"},{"y":2026,"m":8,"t":"Inicio 2º Cuatrimestre","c":"ac","hl":1,"a":"2026-08-18"},{"y":2026,"m":8,"t":"Apertura inscripciones 2027","c":"ac","a":"2026-08-18"},{"y":2026,"m":8,"t":"Reunión Consejo Académico Facultad de Derecho","c":"ac","a":"2026-08-20"},{"y":2026,"m":8,"t":"Reunión Consejo Académico Facultad de Ciencias Sociales","c":"ac","a":"2026-08-24"},{"y":2026,"m":9,"t":"Llamado a exámenes sujeto al pedido de las Facultades","c":"ac","a":"2026-09-01","b":"2026-09-30"},{"y":2026,"m":9,"t":"VI Jornadas Nacionales de Gestión Educativa","c":"ev","a":"2026-09-03","b":"2026-09-04","and":1},{"y":2026,"m":9,"t":"Reunión Consejo Académico Facultad de Psicología","c":"ac","a":"2026-09-08"},{"y":2026,"m":9,"t":"Día del Maestro","c":"fe","a":"2026-09-11"},{"y":2026,"m":9,"t":"Reunión Consejo Académico Facultad de Derecho","c":"ac","a":"2026-09-17"},{"y":2026,"m":9,"t":"Día del Estudiante","c":"fe","a":"2026-09-21"},{"y":2026,"m":9,"t":"Virgen de la Merced, Patrona de la ciudad de Bahía Blanca","c":"fe","a":"2026-09-24"},{"y":2026,"m":9,"t":"Reunión Consejo Académico Facultad de Ciencias Sociales","c":"ac","a":"2026-09-28"},{"y":2026,"m":9,"t":"Experiencias territoriales por Facultades","c":"ac","mode":"x","a":"2026-09-28","raw":"Fechas a definir"},{"y":2026,"m":9,"t":"VI Jornadas de Extensión e Investigación","c":"ev","mode":"x","a":"2026-09-28","raw":"Fecha a definir"},{"y":2026,"m":9,"t":"Experiencias territoriales para estudiantes de la Facultad de Derecho y Facultad de Cs. Sociales (optativo)","c":"ev","mode":"x","a":"2026-09-28","raw":"A definir"},{"y":2026,"m":10,"t":"Colación de Grado","c":"ac","a":"2026-10-02"},{"y":2026,"m":10,"t":"Día del Respeto por la Diversidad Cultural","c":"fe","a":"2026-10-12"},{"y":2026,"m":10,"t":"Reunión Consejo Académico Facultad de Psicología","c":"ac","a":"2026-10-13"},{"y":2026,"m":10,"t":"Reunión Consejo Académico Facultad de Derecho","c":"ac","a":"2026-10-15"},{"y":2026,"m":10,"t":"Reunión Consejo Académico Facultad de Ciencias Sociales","c":"ac","a":"2026-10-19"},{"y":2026,"m":10,"t":"Elecciones UNISAL 2026 (en revisión)","c":"ac","a":"2026-10-21"},{"y":2026,"m":10,"t":"Jornada Puertas Abiertas","c":"ac","a":"2026-10-22","b":"2026-10-23","and":1},{"y":2026,"m":10,"t":"Reunión Consejo Superior","c":"ac","a":"2026-10-30"},{"y":2026,"m":11,"t":"Feriado nacional - visita Papa León XIV","c":"fe","a":"2026-11-09"},{"y":2026,"m":11,"t":"Reunión Consejo Académico Facultad de Psicología","c":"ac","a":"2026-11-10"},{"y":2026,"m":11,"t":"Feriado provincial - visita Papa León XIV","c":"fe","a":"2026-11-11"},{"y":2026,"m":11,"t":"Reunión Consejo Académico Facultad de Derecho","c":"ac","a":"2026-11-12"},{"y":2026,"m":11,"t":"Carga de regularidad 2º Cuatrimestre","c":"ac","mode":"h","a":"2026-11-14"},{"y":2026,"m":11,"t":"Reunión Consejo Académico Facultad de Ciencias Sociales","c":"ac","a":"2026-11-16"},{"y":2026,"m":11,"t":"Finalización 2º Cuatrimestre","c":"ac","hl":1,"a":"2026-11-20"},{"y":2026,"m":11,"t":"Inscripción a exámenes finales","c":"ac","mode":"d","a":"2026-11-20"},{"y":2026,"m":11,"t":"Día de la Soberanía Nacional","c":"fe","a":"2026-11-23"},{"y":2026,"m":11,"t":"Nov-Dic 1º llamado - Exámenes finales","c":"ac","a":"2026-11-26","b":"2026-12-11"},{"y":2026,"m":12,"t":"Día no laborable con fines turísticos","c":"fe","a":"2026-12-07"},{"y":2026,"m":12,"t":"Reunión Consejo Académico Facultad de Psicología","c":"ac","a":"2026-12-08"},{"y":2026,"m":12,"t":"Inmaculada Concepción de María","c":"fe","a":"2026-12-08"},{"y":2026,"m":12,"t":"Reunión Consejo Académico Facultad de Derecho","c":"ac","a":"2026-12-10"},{"y":2026,"m":12,"t":"Reunión Consejo Superior","c":"ac","a":"2026-12-11"},{"y":2026,"m":12,"t":"Reunión Consejo Académico Facultad de Ciencias Sociales","c":"ac","a":"2026-12-14"},{"y":2026,"m":12,"t":"Nov-Dic 2º llamado - Exámenes finales","c":"ac","a":"2026-12-14","b":"2026-12-30"},{"y":2026,"m":12,"t":"Nochebuena","c":"fe","a":"2026-12-24"},{"y":2026,"m":12,"t":"Navidad","c":"fe","a":"2026-12-25"},{"y":2027,"m":1,"t":"Año Nuevo","c":"fe","a":"2027-01-01"},{"y":2027,"m":1,"t":"Receso estival","c":"ac","mode":"d","a":"2027-01-04"},{"y":2027,"m":2,"t":"Inscripción a exámenes finales","c":"ac","mode":"d","a":"2027-02-01"},{"y":2027,"m":2,"t":"Feb-Mzo 1º llamado Exámenes finales","c":"ac","a":"2027-02-10","b":"2027-02-19"},{"y":2027,"m":2,"t":"Feb-Mzo 2º llamado Exámenes finales","c":"ac","a":"2027-02-22","b":"2027-03-05"},{"y":2027,"m":3,"t":"Inicio 1º Cuatrimestre","c":"ac","hl":1,"a":"2027-03-08"}];
+const ICS_URL="https://lobosueltopr.github.io/calendariojuli/calendario-2026.ics";
+const DS=['dom','lun','mar','mié','jue','vie','sáb'],DL=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const MS=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const CAT={ac:['Académico','var(--k-ac)','var(--r-ac)'],fe:['Feriados','var(--k-fe)','var(--r-fe)'],ev:['Eventos','var(--k-ev)','var(--r-ev)']};
+const P=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const MK=(y,m)=>y*12+m; /* m de 0 a 11 */
+const EV=DATA.map((r,id)=>({id,t:r.t,c:r.c,hl:!!r.hl,mode:r.mode||'',and:!!r.and,raw:r.raw||'',a:P(r.a),b:P(r.b||r.a),k:MK(r.y,r.m-1)}));
+const K0=Math.min(...EV.map(e=>e.k)),K1=Math.max(...EV.map(e=>e.k));
+const MONTHS=[];for(let k=K0;k<=K1;k++)MONTHS.push(k);
+const yOf=k=>Math.floor(k/12),mOf=k=>k%12;
+const mName=k=>MS[mOf(k)]+(yOf(k)!==2026?' '+yOf(k):'');
+
+const ISO=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const same=(x,y)=>x.getTime()===y.getTime();
+const sd=d=>`${DS[d.getDay()]} ${d.getDate()}`;
+const sdm=d=>`${DS[d.getDay()]} ${d.getDate()}/${d.getMonth()+1}`;
+function fd(e){
+ if(e.mode==='x')return e.raw||'A definir';
+ if(e.mode==='d')return `Desde el ${sd(e.a)}`;
+ if(e.mode==='h')return `Hasta el ${sd(e.a)}`;
+ if(same(e.a,e.b))return sd(e.a);
+ const j=e.and?' y ':' al ';
+ return e.a.getMonth()===e.b.getMonth()?`${sd(e.a)}${j}${sd(e.b)}`:`${sdm(e.a)}${j}${sdm(e.b)}`;
+}
+const long=d=>`${DL[d.getDay()]} ${d.getDate()} de ${MS[d.getMonth()]}`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const real=new Date();real.setHours(0,0,0,0);
+const FIRST=new Date(2026,0,1),LAST=new Date(yOf(K1),mOf(K1)+1,0);
+const clamp=d=>d<FIRST?FIRST:d>LAST?LAST:d;
+let st={view:'lista',on:{ac:1,fe:1,ev:1},today:clamp(real),month:null,sel:null};
+try{const s=JSON.parse(localStorage.getItem('unisal-cal-2026')||'{}');if(s.view==='lista'||s.view==='calendario')st.view=s.view;if(s.on)for(const k in st.on)if(k in s.on)st.on[k]=s.on[k]?1:0}catch(_){}
+if(location.hash==='#calendario'||location.hash==='#lista')st.view=location.hash.slice(1);
+const save=()=>{try{localStorage.setItem('unisal-cal-2026',JSON.stringify({view:st.view,on:st.on}))}catch(_){}};
+
+const list=()=>EV.filter(e=>st.on[e.c]);
+const endOf=e=>e.mode==='d'?add(e.a,20):e.b; /* "desde" se muestra unas semanas como vigente */
+const curK=()=>MK(st.today.getFullYear(),st.today.getMonth());
+function split(){
+ const T=st.today,c=curK(),L=list();
+ /* sigue vigente: lo que todavía no terminó (un "desde" cuenta unas semanas, un "hasta" hasta su día) */
+ const ahead=e=>e.mode==='x'?e.k>=c:e.mode==='h'?e.a>=T:endOf(e)>=T;
+ const later=L.filter(ahead).map(e=>Object.assign({},e,{k:Math.max(e.k,c)})).sort((x,y)=>(x.k-y.k)||(x.mode==='x')-(y.mode==='x')||(x.a-y.a));
+ const ids=new Set(later.map(e=>e.id));
+ const past=L.filter(e=>!ids.has(e.id));
+ return {later,past};
+}
+const row=(e,dim)=>`<tr class="r ${e.hl?'hl':e.c}${dim?' dim':''}"><td>${fd(e)}</td><td>${esc(e.t)}</td></tr>`;
+const byMonth=arr=>{const m=new Map();arr.forEach(e=>{if(!m.has(e.k))m.set(e.k,[]);m.get(e.k).push(e)});return [...m.entries()].sort((a,b)=>a[0]-b[0])};
+const count=n=>`${n} ${n===1?'fecha':'fechas'}`;
+const monthTable=([k,arr],dim,first)=>`<table class="cal"><thead><tr><th colspan="2"${dim?' class="past"':''}>${mName(k)}${first?`<small>Hoy es ${long(st.today)}</small>`:''}</th></tr></thead><tbody>${arr.map(e=>row(e,dim)).join('')}</tbody></table>`;
+function viewList(){
+ const s=split();
+ return (s.later.length?byMonth(s.later).map((x,i)=>monthTable(x,0,!i)).join(''):`<table class="cal"><thead><tr><th colspan="2">Hoy es ${long(st.today)}</th></tr></thead><tbody><tr class="empty"><td colspan="2">No quedan fechas de lo que elegiste en este calendario.</td></tr></tbody></table>`)+(s.past.length?`<details class="past"><summary><span>Ya pasó <small>${count(s.past.length)}, hasta el ${long(add(st.today,-1))}</small></span></summary>${byMonth(s.past).map(x=>monthTable(x,1)).join('')}</details>`:'');
+}
+
+/* meses desde el actual hacia adelante, y los que ya pasaron al final */
+const order=()=>{const c=Math.min(Math.max(curK(),K0),K1);return [...MONTHS.filter(k=>k>=c),...MONTHS.filter(k=>k<c)]};
+const onDay=(e,day)=>e.mode==='d'||e.mode==='h'?same(e.a,day):e.a<=day&&e.b>=day;
+function cellsOf(k){
+ const y=yOf(k),m=mOf(k),first=new Date(y,m,1),off=(first.getDay()+6)%7,days=new Date(y,m+1,0).getDate(),L=list().filter(e=>e.mode!=='x');
+ const cells=[];for(let i=0;i<off;i++)cells.push(null);
+ for(let d=1;d<=days;d++){const day=new Date(y,m,d);const evs=L.filter(e=>onDay(e,day)).sort((x,z)=>(z.hl-x.hl)||((z.c==='fe')-(x.c==='fe'))||((x.b-x.a)-(z.b-z.a)));cells.push({day,evs})}
+ while(cells.length%7)cells.push(null);
+ return cells;
+}
+const WD=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+function gridHtml(k,max,pdf){
+ const T=st.today;
+ return `<div class="grid">${WD.map(w=>`<div class="wd">${w}</div>`).join('')}${cellsOf(k).map(c=>{
+  if(!c)return `<div class="cell out"></div>`;
+  const cls=['cell'];if(c.day<T)cls.push('past');if(same(c.day,T))cls.push('today');if(!pdf&&st.sel&&same(c.day,st.sel))cls.push('sel');
+  const shown=c.evs.slice(0,max),rest=c.evs.length-shown.length;
+  const inner=`<span class="d"><b>${c.day.getDate()}</b></span>${shown.map(e=>`<span class="ev" style="--rc:${e.hl?'var(--hl)':CAT[e.c][2]}">${esc(e.t)}</span>`).join('')}${rest>0?`<span class="more">+${rest} más</span>`:''}`;
+  return pdf?`<div class="${cls.join(' ')}">${inner}</div>`:`<button type="button" class="${cls.join(' ')}" data-day="${ISO(c.day)}" aria-label="${long(c.day)}, ${count(c.evs.length)}">${inner}</button>`;
+ }).join('')}</div>`;
+}
+function viewCal(){
+ const ck=Math.min(Math.max(curK(),K0),K1);
+ if(st.month===null)st.month=ck;
+ const k=st.month,selIn=st.sel&&MK(st.sel.getFullYear(),st.sel.getMonth())===k;
+ const sel=selIn?st.sel:(ck===k&&curK()===k?st.today:null);
+ const dayEvs=sel?list().filter(e=>e.mode!=='x'&&onDay(e,sel)):[];
+ return `<div class="mstrip" role="group" aria-label="Meses, desde el actual">${order().map(x=>`<button type="button" data-month="${x}" class="${x<ck?'old':''}" aria-pressed="${x===k}">${MS[mOf(x)].slice(0,3).toUpperCase()}${yOf(x)!==2026?' '+String(yOf(x)).slice(2):''}${x<ck?' · pasó':''}</button>`).join('')}</div>
+ <div class="mhead"><h2>${mName(k).toUpperCase()}${yOf(k)===2026?' 2026':''}</h2><div class="arrows"><button type="button" data-step="-1" aria-label="Mes anterior"${k<=K0?' disabled':''}>‹</button><button type="button" data-step="1" aria-label="Mes siguiente"${k>=K1?' disabled':''}>›</button></div></div>
+ ${gridHtml(k,3,false)}
+ ${sel?`<table class="cal day"><thead><tr><th colspan="2">${long(sel)}</th></tr></thead><tbody>${dayEvs.length?dayEvs.map(e=>row(e)).join(''):'<tr class="empty"><td colspan="2">Sin fechas este día.</td></tr>'}</tbody></table>`:''}`;
+}
+
+const V=document.getElementById('view'),LEG=document.getElementById('leg');
+function render(){
+ LEG.innerHTML=Object.entries(CAT).map(([k,[l,c]])=>`<label style="--k:${c}"><input type="checkbox" data-c="${k}"${st.on[k]?' checked':''}><span>${l}</span></label>`).join('');
+ document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===st.view));
+ document.getElementById('today').value=ISO(st.today);
+ V.innerHTML=st.view==='lista'?viewList():viewCal();
+ save();
+}
+LEG.addEventListener('change',e=>{const c=e.target.dataset.c;if(c){st.on[c]=e.target.checked?1:0;render();const f=LEG.querySelector(`[data-c="${c}"]`);if(f)f.focus()}});
+document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(!b)return;st.view=b.dataset.view;try{history.replaceState(null,'','#'+st.view)}catch(_){}render()});
+document.getElementById('today').addEventListener('change',e=>{if(!e.target.value)return;st.today=clamp(P(e.target.value));st.month=null;st.sel=null;render()});
+V.addEventListener('click',e=>{
+ const mb=e.target.closest('[data-month]');if(mb){st.month=+mb.dataset.month;st.sel=null;render();return}
+ const sb=e.target.closest('[data-step]');if(sb){st.month=Math.min(K1,Math.max(K0,st.month+ +sb.dataset.step));st.sel=null;render();return}
+ const db=e.target.closest('[data-day]');if(db){st.sel=P(db.dataset.day);render();const d=V.querySelector('.day');if(d)d.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
+});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h==='lista'||h==='calendario'){st.view=h;render()}});
+render();
+
+/* ---------- descargas: en claude.ai con su permiso, en la web como descarga normal ---------- */
+const msg=document.getElementById('msg'),bp=document.getElementById('b-pdf'),bs=document.getElementById('b-sub'),ms=document.getElementById('m-sub');
+let dl=null;
+if(window.claude&&claude.use)claude.use('downloads').then(d=>{dl=d}).catch(()=>{});
+async function saveFile(name,data,type){
+ if(dl)return dl.save({filename:name,data});
+ if(window.claude)throw new Error('nodl');
+ const url=URL.createObjectURL(new Blob([data],{type}));const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
+}
+const fail=e=>msg.textContent=e&&e.code==='declined'?'Descarga cancelada.':e&&e.message==='lib'?'No se pudo cargar el armador de PDF. Probá de nuevo en un rato.':'No se pudo descargar.';
+
+function ics(){
+ const L=EV.filter(e=>e.mode!=='x'),stamp=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+ const fx=s=>s.replace(/([,;\\])/g,'\\$1');
+ return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Calendario academico UNISAL 2026//ES','CALSCALE:GREGORIAN','X-WR-CALNAME:Calendario Académico UNISAL 2026',
+  ...L.flatMap(e=>{const b=e.mode?e.a:e.b;const pre=e.mode==='d'?'Desde hoy: ':e.mode==='h'?'Último día: ':'';return ['BEGIN:VEVENT',`UID:unisal2026-${e.id}@calendariojuli`,`DTSTAMP:${stamp}`,`DTSTART;VALUE=DATE:${ISO(e.a).replace(/-/g,'')}`,`DTEND;VALUE=DATE:${ISO(add(b,1)).replace(/-/g,'')}`,`SUMMARY:${fx(pre+e.t)}`,`CATEGORIES:${CAT[e.c][0]}`,'END:VEVENT']}),'END:VCALENDAR'].join('\r\n');
+}
+const live=ICS_URL&&location.protocol==='https:'&&!window.claude;
+ms.innerHTML=(live?`<a href="https://calendar.google.com/calendar/render?cid=${encodeURIComponent(ICS_URL.replace(/^https:/,'webcal:'))}" target="_blank" rel="noopener">Google Calendar<small>Se suma una vez y se actualiza solo</small></a><a href="${ICS_URL.replace(/^https:/,'webcal:')}">Apple o Outlook<small>Se suma una vez y se actualiza solo</small></a>`:'')+`<button type="button" id="b-ics">Descargar archivo<small>Para importar las fechas a mano</small></button>`;
+const closeMenu=()=>{ms.hidden=true;bs.setAttribute('aria-expanded','false')};
+bs.addEventListener('click',()=>{const open=ms.hidden;ms.hidden=!open;bs.setAttribute('aria-expanded',String(open))});
+document.addEventListener('click',e=>{if(!ms.hidden&&!e.target.closest('.sub'))closeMenu()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ms.hidden){closeMenu();bs.focus()}});
+ms.addEventListener('click',async e=>{
+ if(e.target.closest('a'))return closeMenu();
+ if(!e.target.closest('#b-ics'))return;
+ closeMenu();
+ try{await saveFile('calendario-unisal-2026.ics',ics(),'text/calendar');msg.textContent='Archivo descargado. Abrilo y tu calendario suma las fechas.'}catch(err){fail(err)}
+});
+
+const LIBS=['https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js','https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'];
+let libsP=null;
+const loadLibs=()=>libsP||(libsP=Promise.all(LIBS.map(u=>new Promise((ok,ko)=>{const t=document.createElement('script');t.src=u;t.onload=ok;t.onerror=()=>{libsP=null;ko(new Error('lib'))};document.head.appendChild(t)}))));
+function host(){const h=document.createElement('div');h.style.cssText='position:absolute;left:-12000px;top:0';h.setAttribute('aria-hidden','true');document.body.appendChild(h);return h}
+const sheet=cls=>{const s=document.createElement('div');s.className='ps '+cls;s.innerHTML=`<div class="pb"></div><div class="pf"><span>Calendario Académico 2026 · UNISAL</span><span class="pn"></span></div>`;return s};
+const onNames=()=>Object.keys(CAT).filter(k=>st.on[k]);
+const keyPdf=()=>`<div class="leg">${onNames().map(k=>`<span style="--k:${CAT[k][1]}"><i></i>${CAT[k][0]}</span>`).join('')}</div>`;
+function listSheets(h){
+ const s=split(),blocks=[];
+ blocks.push(`<header class="tit"><h1>Calendario Académico 2026</h1><p>Desde el ${long(st.today)}: en orden desde hoy, y al final lo que ya pasó</p></header>${keyPdf()}`);
+ byMonth(s.later).forEach((x,i)=>{const t=monthTable(x,0,!i);if(i)blocks.push(t);else blocks[0]+=t});
+ byMonth(s.past).forEach((x,i)=>blocks.push((i?'':`<table class="cal"><thead><tr><th class="past" colspan="2">Ya pasó</th></tr></thead></table>`)+monthTable(x,1)));
+ const out=[];let body=null;
+ const fresh=()=>{const sh=sheet('por');h.appendChild(sh);body=sh.querySelector('.pb');out.push(sh)};
+ fresh();
+ blocks.forEach(b=>{const w=document.createElement('div');w.innerHTML=b;body.appendChild(w);
+  if(body.scrollHeight>body.clientHeight+1&&body.children.length>1){body.removeChild(w);fresh();body.appendChild(w)}
+ });
+ return out;
+}
+function calSheets(h){
+ const ck=Math.min(Math.max(curK(),K0),K1);
+ return order().map(k=>{
+  const s=sheet('lan');h.appendChild(s);
+  const rows=cellsOf(k).length/7;s.style.setProperty('--ch',`${(150/rows).toFixed(1)}mm`);
+  s.querySelector('.pb').innerHTML=`<div class="mhead"><h2>${mName(k).toUpperCase()}${yOf(k)===2026?' 2026':''}${k<ck?' · YA PASÓ':k===ck?' · MES ACTUAL':''}</h2><p>Calendario Académico 2026<br>Hoy: ${long(st.today)}</p></div>${gridHtml(k,4,true)}<div class="key">${onNames().map(c=>`<span style="--rc:${CAT[c][2]}"><i></i>${CAT[c][0]}</span>`).join('')}<span style="--rc:var(--hl)"><i></i>Inicio y fin de cuatrimestre</span></div>`;
+  return s;
+ });
+}
+bp.addEventListener('click',async()=>{
+ bp.disabled=true;const h=host();
+ try{
+  msg.textContent='Preparando el PDF…';
+  await loadLibs();
+  const land=st.view==='calendario',sh=land?calSheets(h):listSheets(h);
+  sh.forEach((s,i)=>s.querySelector('.pn').textContent=`${i+1} de ${sh.length}`);
+  const pdf=new window.jspdf.jsPDF({orientation:land?'l':'p',unit:'mm',format:'a4',compress:true});
+  for(let i=0;i<sh.length;i++){
+   msg.textContent=`Armando la hoja ${i+1} de ${sh.length}…`;
+   const cv=await window.html2canvas(sh[i],{scale:2,backgroundColor:'#ffffff',logging:false,scrollX:0,scrollY:-window.scrollY});
+   if(i)pdf.addPage('a4',land?'l':'p');
+   pdf.addImage(cv.toDataURL('image/jpeg',.9),'JPEG',0,0,land?297:210,land?210:297);
+  }
+  msg.textContent='Listo.';
+  await saveFile(`calendario-unisal-2026-${land?'calendario':'lista'}.pdf`,pdf.output('arraybuffer'),'application/pdf');
+  msg.textContent='PDF descargado.';
+ }catch(e){fail(e)}finally{h.remove();bp.disabled=false}
+});
+}
+</script>
+</body>
+</html>

@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Calendario Académico 2026 · propuesta de mejoras</title>
-<meta name="description" content="El calendario académico 2026 de la UNISAL con el mismo diseño de siempre y algunas mejoras: día de la semana, próximas fechas arriba, vista de calendario, suscripción y descarga en PDF.">
-<meta name="claude:search" content="Calendario académico 2026 de la UNISAL con su diseño actual (barra azul oscuro, casillas para filtrar, tablas por mes con filas pintadas por tipo) y mejoras funcionando: día de la semana en cada fecha, próximos 15 días arriba y lo que ya pasó al fondo, vista lista o calendario con íconos, sumar las fechas al calendario del teléfono y descarga en PDF de cada vista.">
+<meta name="description" content="El calendario académico 2026 de la UNISAL con el mismo diseño de siempre y algunas mejoras: día de la semana, la lista desde hoy, vista de calendario, suscripción y descarga en PDF.">
+<meta name="claude:search" content="Calendario académico 2026 de la UNISAL con su diseño actual (barra azul oscuro, casillas para filtrar, tablas por mes con filas pintadas por tipo) y mejoras funcionando: día de la semana en cada fecha, la lista empieza en la fecha de hoy y lo que ya pasó va al fondo, vista lista o calendario con íconos, sumar las fechas al calendario del teléfono y descarga en PDF de cada vista.">
 <style>
 /* VOICE work: el calendario que la UNISAL ya conoce, con mejoras que no cambian su cara
    IDEA misma barra, mismas casillas, mismas filas pintadas; lo nuevo entra en el mismo idioma visual
-   PICTURE la tabla por mes de siempre, con "próximos 15 días" arriba y "ya pasó" al fondo; o la grilla del mes
+   PICTURE la tabla por mes de siempre, empezando por el día de hoy y con "ya pasó" al fondo; o la grilla del mes
    COLOUR los del calendario actual: barra #2c3e50, barra de filtros #ecf0f1, filas #d6eaf8 / #ffd9c8 / #d5f5e3, destacado #08b4f4
    TYPE Arial negrita, como el actual
    LAYOUT barra de título + barra de filtros a todo el ancho, tabla centrada sobre gris claro; en el teléfono la tabla ocupa todo */
@@ -153,7 +153,7 @@ details.past[open] summary{margin-bottom:12px}
 
 <main>
  <div class="wrap" id="view"></div>
- <p class="foot">Versión de prueba con las fechas del calendario 2026 publicado. Suma el día de la semana, las próximas fechas arriba y lo que ya pasó al final, la vista de calendario, la opción de sumar las fechas al teléfono y la descarga en PDF. Los colores, la letra, las tablas por mes y las casillas son los de siempre.</p>
+ <p class="foot">Versión de prueba con las fechas del calendario 2026 publicado. Suma el día de la semana, la lista en orden desde hoy con lo que ya pasó al final, la vista de calendario, la opción de sumar las fechas al teléfono y la descarga en PDF. Los colores, la letra, las tablas por mes y las casillas son los de siempre.</p>
 </main>
 
 <script>
@@ -199,23 +199,21 @@ const list=()=>EV.filter(e=>st.on[e.c]);
 const endOf=e=>e.mode==='d'?add(e.a,20):e.b; /* "desde" se muestra unas semanas como vigente */
 const curK=()=>MK(st.today.getFullYear(),st.today.getMonth());
 function split(){
- const T=st.today,lim=add(T,15),L=list();
- const near=e=>e.mode!=='x'&&(e.mode==='h'?e.a>=T&&e.a<=lim:e.a<=lim&&endOf(e)>=T);
- const now=L.filter(near).sort((x,y)=>x.a-y.a);
- const ids=new Set(now.map(e=>e.id));
- const ahead=e=>e.mode==='x'?e.k>=curK():e.a>T;
- const later=L.filter(e=>!ids.has(e.id)&&ahead(e));
- const past=L.filter(e=>!ids.has(e.id)&&!ahead(e));
- return {now,later,past};
+ const T=st.today,c=curK(),L=list();
+ /* sigue vigente: lo que todavía no terminó (un "desde" cuenta unas semanas, un "hasta" hasta su día) */
+ const ahead=e=>e.mode==='x'?e.k>=c:e.mode==='h'?e.a>=T:endOf(e)>=T;
+ const later=L.filter(ahead).map(e=>Object.assign({},e,{k:Math.max(e.k,c)})).sort((x,y)=>(x.k-y.k)||(x.mode==='x')-(y.mode==='x')||(x.a-y.a));
+ const ids=new Set(later.map(e=>e.id));
+ const past=L.filter(e=>!ids.has(e.id));
+ return {later,past};
 }
 const row=(e,dim)=>`<tr class="r ${e.hl?'hl':e.c}${dim?' dim':''}"><td>${fd(e)}</td><td>${esc(e.t)}</td></tr>`;
 const byMonth=arr=>{const m=new Map();arr.forEach(e=>{if(!m.has(e.k))m.set(e.k,[]);m.get(e.k).push(e)});return [...m.entries()].sort((a,b)=>a[0]-b[0])};
 const count=n=>`${n} ${n===1?'fecha':'fechas'}`;
-const nowTable=s=>`<table class="cal"><thead><tr><th colspan="2" class="now">Próximos 15 días<small>Hoy es ${long(st.today)}</small></th></tr></thead><tbody>${s.now.length?s.now.map(e=>row(e)).join(''):'<tr class="empty"><td colspan="2">No hay fechas de lo que elegiste en los próximos 15 días.</td></tr>'}</tbody></table>`;
-const monthTable=([k,arr],dim)=>`<table class="cal"><thead><tr><th colspan="2"${dim?' class="past"':''}>${mName(k)}</th></tr></thead><tbody>${arr.map(e=>row(e,dim)).join('')}</tbody></table>`;
+const monthTable=([k,arr],dim,first)=>`<table class="cal"><thead><tr><th colspan="2"${dim?' class="past"':''}>${mName(k)}${first?`<small>Hoy es ${long(st.today)}</small>`:''}</th></tr></thead><tbody>${arr.map(e=>row(e,dim)).join('')}</tbody></table>`;
 function viewList(){
  const s=split();
- return nowTable(s)+byMonth(s.later).map(x=>monthTable(x)).join('')+(s.past.length?`<details class="past"><summary><span>Ya pasó <small>${count(s.past.length)}, hasta el ${long(add(st.today,-1))}</small></span></summary>${byMonth(s.past).map(x=>monthTable(x,1)).join('')}</details>`:'');
+ return (s.later.length?byMonth(s.later).map((x,i)=>monthTable(x,0,!i)).join(''):`<table class="cal"><thead><tr><th colspan="2">Hoy es ${long(st.today)}</th></tr></thead><tbody><tr class="empty"><td colspan="2">No quedan fechas de lo que elegiste en este calendario.</td></tr></tbody></table>`)+(s.past.length?`<details class="past"><summary><span>Ya pasó <small>${count(s.past.length)}, hasta el ${long(add(st.today,-1))}</small></span></summary>${byMonth(s.past).map(x=>monthTable(x,1)).join('')}</details>`:'');
 }
 
 /* meses desde el actual hacia adelante, y los que ya pasaron al final */
@@ -309,8 +307,8 @@ const onNames=()=>Object.keys(CAT).filter(k=>st.on[k]);
 const keyPdf=()=>`<div class="leg">${onNames().map(k=>`<span style="--k:${CAT[k][1]}"><i></i>${CAT[k][0]}</span>`).join('')}</div>`;
 function listSheets(h){
  const s=split(),blocks=[];
- blocks.push(`<header class="tit"><h1>Calendario Académico 2026</h1><p>Desde el ${long(st.today)}: primero lo que viene, al final lo que ya pasó</p></header>${keyPdf()}${nowTable(s)}`);
- byMonth(s.later).forEach(x=>blocks.push(monthTable(x)));
+ blocks.push(`<header class="tit"><h1>Calendario Académico 2026</h1><p>Desde el ${long(st.today)}: en orden desde hoy, y al final lo que ya pasó</p></header>${keyPdf()}`);
+ byMonth(s.later).forEach((x,i)=>{const t=monthTable(x,0,!i);if(i)blocks.push(t);else blocks[0]+=t});
  byMonth(s.past).forEach((x,i)=>blocks.push((i?'':`<table class="cal"><thead><tr><th class="past" colspan="2">Ya pasó</th></tr></thead></table>`)+monthTable(x,1)));
  const out=[];let body=null;
  const fresh=()=>{const sh=sheet('por');h.appendChild(sh);body=sh.querySelector('.pb');out.push(sh)};

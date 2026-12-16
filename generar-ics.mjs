@@ -6,7 +6,7 @@ import vm from 'node:vm';
 const aca = import.meta.url;
 const ctx = {};
 vm.createContext(ctx);
-for (const a of [2026, 2027]) vm.runInContext(readFileSync(new URL(`fechas-${a}.js`, aca), 'utf8'), ctx);
+for (const a of [2027]) vm.runInContext(readFileSync(new URL(`fechas-${a}.js`, aca), 'utf8'), ctx);
 for (const { anio, actualizado, fechas } of Object.values(ctx.CALENDARIOS)) {
 
 const esFecha = s => /^\d{4}-\d{2}-\d{2}$/.test(s || '') && !isNaN(Date.parse(s)) && new Date(s).toISOString().startsWith(s);

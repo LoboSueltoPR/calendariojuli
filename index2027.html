@@ -184,7 +184,7 @@ details.past[open]>table{animation:entra .4s cubic-bezier(.22,1,.36,1)}
 </header>
 <div class="barra">
  <div class="fila">
-  <nav class="seg" aria-label="Año"><a data-anio="2026" href="?anio=2026">2026</a><a data-anio="2027" href="?anio=2027">2027</a></nav>
+  <nav class="seg" aria-label="Año"><a href="cuadrojuli.html">2026</a><a href="index2027.html" aria-current="page">2027</a></nav>
  <div class="seg" role="group" aria-label="Vista">
   <button type="button" data-view="lista" aria-pressed="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.3" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="4.5" cy="18" r="1.3" fill="currentColor" stroke="none"/></svg>Lista</button>
   <button type="button" data-view="calendario" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="1.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M7.5 14h2M11 14h2M14.5 14h2M7.5 17h2M11 17h2" stroke-width="2"/></svg>Calendario</button>
@@ -211,7 +211,6 @@ details.past[open]>table{animation:entra .4s cubic-bezier(.22,1,.36,1)}
 </main>
 
 <!-- al cambiar fechas, subir el número de v para que nadie vea la versión guardada -->
-<script src="fechas-2026.js?v=2"></script>
 <script src="fechas-2027.js?v=2"></script>
 <script>
 {
@@ -219,7 +218,7 @@ details.past[open]>table{animation:entra .4s cubic-bezier(.22,1,.36,1)}
 const SOLA=window.self===window.top;
 document.body.classList.add(SOLA?'sola':'adentro');
 document.getElementById('nota').hidden=!SOLA;
-const CALENDARIO=CALENDARIOS[new URLSearchParams(location.search).get('anio')]||CALENDARIOS[2027];
+const CALENDARIO=CALENDARIOS[2027];
 const YEAR=CALENDARIO.anio,ICS_FILE=`calendario-${YEAR}.ics`,ICS_URL=new URL(ICS_FILE,location.href).href;
 const DS=['dom','lun','mar','mié','jue','vie','sáb'],DL=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
 const MS=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
@@ -333,7 +332,6 @@ V.addEventListener('click',e=>{
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h==='lista'||h==='calendario'){st.view=h;render(true)}});
 document.title=`Calendario Académico ${YEAR}`;
 document.querySelectorAll('.anio,.anio2').forEach(x=>x.textContent=YEAR);
-document.querySelectorAll('[data-anio]').forEach(a=>{if(+a.dataset.anio===YEAR)a.setAttribute('aria-current','page');a.addEventListener('click',()=>{a.hash=st.view})});
 render(true);
 /* adentro de unisal.edu.ar: le avisa el alto a la página para que no queden dos barras de desplazamiento */
 if(!SOLA){const avisa=()=>parent.postMessage({calendarioUnisal:Math.ceil(document.body.getBoundingClientRect().height)},'*');new ResizeObserver(avisa).observe(document.body);addEventListener('load',avisa)}

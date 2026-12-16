@@ -78,9 +78,6 @@ details.past[open] summary{margin-bottom:12px}
 .mhead button:first-child:hover svg{transform:translateX(-3px)}.mhead button:last-child:hover svg{transform:translateX(3px)}
 h1,h2,th,.btn,.seg button,.seg a,.mhead button,.menu a,summary,.leg span,.grid .wd,.cell .d,.chg{font-family:Montserrat,Arial,sans-serif}
 .cal td:first-child{font-weight:700}
-.logo{display:none;background:#fff;padding:14px 16px;justify-content:center}
-.logo img{display:block;width:181px;height:50px}
-.sola .logo{display:flex}
 .grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) repeat(2,minmax(0,.6fr));background:#fff;border-left:1px solid var(--line);box-shadow:0 4px 6px #0000001a}
 .grid .wd{background:var(--navy2);color:#fff;font-size:13px;padding:6px 8px}
 .cell{min-height:104px;border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:5px;display:flex;flex-direction:column;gap:3px;background:#fff;cursor:pointer;text-align:left;font-size:13px}
@@ -133,15 +130,15 @@ details.past[open]>table{animation:entra .4s cubic-bezier(.22,1,.36,1)}
 @keyframes baja2{from{opacity:0;transform:translateY(-6px)}}
 .wrap,.foot{max-width:1120px}
 .cal td:first-child{width:22%}
-/* adentro de unisal.edu.ar el título, el logo y el fondo los pone la página */
-.adentro{background:#fff}
-.adentro .tit{display:none}
-.adentro .barra{background:#fff;padding:2px 0 8px;max-width:none}
-.adentro main{padding:16px 0 8px}
-.adentro .foot{padding:0}
+/* va embebida en unisal.edu.ar: el logo, el título y la nota de feriados religiosos los pone esa página */
+body{background:#fff}
+.barra{background:#fff;padding:2px 0 8px;max-width:1120px}
+main{padding:16px 0 8px}
+.foot{padding:0}
+.sola{padding:16px 12px}
 @media(max-width:640px){
  .cal td:first-child{width:34%}
- .barra{position:static;grid-template-columns:minmax(0,1fr);gap:8px;padding-inline:8px}
+ .barra{position:static;grid-template-columns:minmax(0,1fr);gap:8px}
  .barra .seg,.barra .sub{flex:auto}
  .barra .seg svg,.barra .ancho{display:none}
  .barra .seg a,.barra .seg button,.barra .btn{flex:auto;justify-content:center;padding-inline:10px;white-space:nowrap}
@@ -178,10 +175,6 @@ details.past[open]>table{animation:entra .4s cubic-bezier(.22,1,.36,1)}
 </style>
 </head>
 <body>
-<div class="logo"><img src="logo-unisal.png" alt="UNISAL, Universidad Salesiana" width="398" height="110"></div>
-<header class="tit">
- <h1>Calendario Académico <span class="anio">2027</span></h1>
-</header>
 <div class="barra">
  <div class="fila">
   <nav class="seg" aria-label="Año"><a href="cuadrojuli.html">2026</a><a href="index2027.html" aria-current="page">2027</a></nav>
@@ -205,7 +198,6 @@ details.past[open]>table{animation:entra .4s cubic-bezier(.22,1,.36,1)}
 <main>
  <div class="wrap" id="view"></div>
  <div class="foot">
-  <p id="nota">Los miembros de la comunidad universitaria que profesen el credo católico se ajustarán a los feriados religiosos que fija el calendario nacional. Asimismo, los que profesen la religión judía o islámica tendrán autorización a no asistir en los días de las festividades que autoriza la normativa argentina vigente. Igualmente, quienes fueran de origen armenio quedan autorizados a disponer libremente de los días 24 de abril para poder asistir y participar de las actividades que se realicen en conmemoración de la tragedia que afectó a su comunidad (Ley Nº 26.199). En todos los casos se deberá presentar en Secretaría Académica la documentación que corresponda para justificar las inasistencias.</p>
   <p>El presente calendario podrá actualizarse conforme a las decisiones que se tomen a nivel jurisdiccional y/o las resoluciones que adopten el Consejo Superior y el Rectorado de esta Universidad a lo largo del año <span class="anio2">2027</span>.</p>
  </div>
 </main>
@@ -214,10 +206,8 @@ details.past[open]>table{animation:entra .4s cubic-bezier(.22,1,.36,1)}
 <script src="fechas-2027.js?v=2"></script>
 <script>
 {
-/* dentro de unisal.edu.ar ya están el logo y la nota de feriados religiosos: se muestran solo si la página se abre sola */
 const SOLA=window.self===window.top;
-document.body.classList.add(SOLA?'sola':'adentro');
-document.getElementById('nota').hidden=!SOLA;
+document.body.classList.toggle('sola',SOLA);
 const CALENDARIO=CALENDARIOS[2027];
 const YEAR=CALENDARIO.anio,ICS_FILE=`calendario-${YEAR}.ics`,ICS_URL=new URL(ICS_FILE,location.href).href;
 const DS=['dom','lun','mar','mié','jue','vie','sáb'],DL=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];

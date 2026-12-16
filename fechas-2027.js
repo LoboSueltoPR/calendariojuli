@@ -10,7 +10,8 @@
    y       1 = "21 y 22" en lugar de "21 al 22"
    antes   si la fecha se movió, la anterior: antes:{a:'2027-03-05'} o antes:{a:'...',b:'...'}.
            La página la muestra tachada con la marca "Cambió" y la cuenta debajo del título. */
-var CALENDARIO = {
+var CALENDARIOS = typeof CALENDARIOS === 'undefined' ? {} : CALENDARIOS;
+CALENDARIOS[2027] = {
   anio: 2027,
   actualizado: '2026-12-16',
   estado: 'borrador', /* dejar en '' cuando la universidad lo apruebe */

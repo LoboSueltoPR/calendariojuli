@@ -111,7 +111,6 @@ details.past[open]>table{animation:entra .4s cubic-bezier(.22,1,.36,1)}
 .menu{animation:baja .2s cubic-bezier(.22,1,.36,1)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:640px){
- .tools{position:relative}.sub{position:static} /* el menú se centra en la pantalla, no en el botón */
  .tit h1{font-size:20px}
  .leg{gap:4px 18px}
  main{padding:12px 0 40px}
@@ -123,12 +122,33 @@ details.past[open]>table{animation:entra .4s cubic-bezier(.22,1,.36,1)}
  .mhead h2{font-size:15px}.mhead button{padding:0 8px;font-size:13px;gap:5px}
  .foot{padding:0 12px}
 }
-@media(max-width:480px){
- .tools{display:grid;grid-template-columns:auto auto;justify-content:center;gap:8px;padding-inline:8px}
- .tools .seg svg{display:none}
- .tools .seg a,.tools .seg button,.tools .btn{flex:auto;justify-content:center;padding-inline:8px;white-space:nowrap;font-size:13px}
- .tools .btn{width:100%}
- .msg{grid-column:1/-1}
+
+/* barra: año y vista a la izquierda, acciones a la derecha, filtros abajo */
+.barra{position:sticky;top:0;z-index:4;display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px 16px;max-width:1144px;margin:0 auto;padding:12px 12px 8px;background:var(--page);border-bottom:2px solid var(--line)}
+.barra .fila{display:flex;gap:12px}
+.barra .leg{background:none;border:0;padding:0;justify-content:flex-start;gap:0 24px}
+.barra #upd{margin:0;font-size:13px;font-weight:400;color:#4a5866;text-align:right}
+.barra .msg{grid-column:1/-1}
+.barra .menu{left:auto;right:0;transform:none;animation-name:baja2}
+@keyframes baja2{from{opacity:0;transform:translateY(-6px)}}
+.wrap,.foot{max-width:1120px}
+.cal td:first-child{width:22%}
+/* adentro de unisal.edu.ar el título, el logo y el fondo los pone la página */
+.adentro{background:#fff}
+.adentro .tit{display:none}
+.adentro .barra{background:#fff;padding:2px 0 8px;max-width:none}
+.adentro main{padding:16px 0 8px}
+.adentro .foot{padding:0}
+@media(max-width:640px){
+ .cal td:first-child{width:34%}
+ .barra{position:static;grid-template-columns:minmax(0,1fr);gap:8px;padding-inline:8px}
+ .barra .seg,.barra .sub{flex:auto}
+ .barra .seg svg,.barra .ancho{display:none}
+ .barra .seg a,.barra .seg button,.barra .btn{flex:auto;justify-content:center;padding-inline:10px;white-space:nowrap}
+ .barra .btn.dk{width:100%}
+ .barra .menu{left:0;right:auto}
+ .barra .leg{justify-content:space-between;gap:0 8px;font-size:14px}
+ .barra #upd{text-align:left}
 }
 
 /* hojas para el PDF, se arman fuera de la pantalla */
@@ -160,21 +180,25 @@ details.past[open]>table{animation:entra .4s cubic-bezier(.22,1,.36,1)}
 <body>
 <div class="logo"><img src="logo-unisal.png" alt="UNISAL, Universidad Salesiana" width="398" height="110"></div>
 <header class="tit">
- <h1>Calendario Académico 2027</h1>
- <p id="upd"></p>
+ <h1>Calendario Académico <span class="anio">2027</span></h1>
 </header>
-<div class="leg" role="group" aria-label="Mostrar por tipo" id="leg"></div>
-<div class="tools">
- <nav class="seg" aria-label="Año"><a href="cuadrojuli.html">2026</a><a href="index2027.html" aria-current="page">2027</a></nav>
+<div class="barra">
+ <div class="fila">
+  <nav class="seg" aria-label="Año"><a data-anio="2026" href="?anio=2026">2026</a><a data-anio="2027" href="?anio=2027">2027</a></nav>
  <div class="seg" role="group" aria-label="Vista">
   <button type="button" data-view="lista" aria-pressed="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.3" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="4.5" cy="18" r="1.3" fill="currentColor" stroke="none"/></svg>Lista</button>
   <button type="button" data-view="calendario" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="1.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M7.5 14h2M11 14h2M14.5 14h2M7.5 17h2M11 17h2" stroke-width="2"/></svg>Calendario</button>
  </div>
- <div class="sub">
-  <button type="button" class="btn dk" id="b-sub" aria-expanded="false" aria-controls="m-sub">Sumar a mi calendario</button>
-  <div class="menu" id="m-sub" hidden></div>
  </div>
- <button type="button" class="btn" id="b-pdf">Descargar PDF</button>
+ <div class="fila acciones">
+  <div class="sub">
+   <button type="button" class="btn dk" id="b-sub" aria-expanded="false" aria-controls="m-sub">Sumar a mi calendario</button>
+   <div class="menu" id="m-sub" hidden></div>
+  </div>
+  <button type="button" class="btn" id="b-pdf" aria-label="Descargar PDF"><span class="ancho">Descargar</span>PDF</button>
+ </div>
+ <div class="leg" role="group" aria-label="Mostrar por tipo" id="leg"></div>
+ <p id="upd"></p>
  <p class="msg" id="msg" role="status"></p>
 </div>
 
@@ -182,17 +206,19 @@ details.past[open]>table{animation:entra .4s cubic-bezier(.22,1,.36,1)}
  <div class="wrap" id="view"></div>
  <div class="foot">
   <p id="nota">Los miembros de la comunidad universitaria que profesen el credo católico se ajustarán a los feriados religiosos que fija el calendario nacional. Asimismo, los que profesen la religión judía o islámica tendrán autorización a no asistir en los días de las festividades que autoriza la normativa argentina vigente. Igualmente, quienes fueran de origen armenio quedan autorizados a disponer libremente de los días 24 de abril para poder asistir y participar de las actividades que se realicen en conmemoración de la tragedia que afectó a su comunidad (Ley Nº 26.199). En todos los casos se deberá presentar en Secretaría Académica la documentación que corresponda para justificar las inasistencias.</p>
-  <p>El presente calendario podrá actualizarse conforme a las decisiones que se tomen a nivel jurisdiccional y/o las resoluciones que adopten el Consejo Superior y el Rectorado de esta Universidad a lo largo del año 2027.</p>
+  <p>El presente calendario podrá actualizarse conforme a las decisiones que se tomen a nivel jurisdiccional y/o las resoluciones que adopten el Consejo Superior y el Rectorado de esta Universidad a lo largo del año <span class="anio2">2027</span>.</p>
  </div>
 </main>
 
+<script src="fechas-2026.js"></script>
 <script src="fechas-2027.js"></script>
 <script>
 {
 /* dentro de unisal.edu.ar ya están el logo y la nota de feriados religiosos: se muestran solo si la página se abre sola */
 const SOLA=window.self===window.top;
-document.body.classList.toggle('sola',SOLA);
+document.body.classList.add(SOLA?'sola':'adentro');
 document.getElementById('nota').hidden=!SOLA;
+const CALENDARIO=CALENDARIOS[new URLSearchParams(location.search).get('anio')]||CALENDARIOS[2027];
 const YEAR=CALENDARIO.anio,ICS_FILE=`calendario-${YEAR}.ics`,ICS_URL=new URL(ICS_FILE,location.href).href;
 const DS=['dom','lun','mar','mié','jue','vie','sáb'],DL=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
 const MS=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
@@ -304,7 +330,12 @@ V.addEventListener('click',e=>{
  const db=e.target.closest('[data-day]');if(db){st.sel=P(db.dataset.day);render();const d=document.getElementById('dia');if(d)d.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
 });
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h==='lista'||h==='calendario'){st.view=h;render(true)}});
+document.title=`Calendario Académico ${YEAR}`;
+document.querySelectorAll('.anio,.anio2').forEach(x=>x.textContent=YEAR);
+document.querySelectorAll('[data-anio]').forEach(a=>{if(+a.dataset.anio===YEAR)a.setAttribute('aria-current','page');a.addEventListener('click',()=>{a.hash=st.view})});
 render(true);
+/* adentro de unisal.edu.ar: le avisa el alto a la página para que no queden dos barras de desplazamiento */
+if(!SOLA){const avisa=()=>parent.postMessage({calendarioUnisal:Math.ceil(document.body.getBoundingClientRect().height)},'*');new ResizeObserver(avisa).observe(document.body);addEventListener('load',avisa)}
 const nChg=EV.filter(e=>e.old).length,upd=P(CALENDARIO.actualizado);
 document.getElementById('upd').textContent=[`Actualizado el ${long(upd)} de ${upd.getFullYear()}`,nChg?`${count(nChg)} ${nChg===1?'cambió':'cambiaron'}`:'',CALENDARIO.estado].filter(Boolean).join(' · ');
 

@@ -1,12 +1,13 @@
-// Arma calendario-2027.ics (el enlace de "Sumar a mi calendario") desde fechas-2027.js.
+// Arma calendario-AÑO.ics (el enlace de "Sumar a mi calendario") desde cada fechas-AÑO.js.
 // Uso: node generar-ics.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
 import vm from 'node:vm';
 
 const aca = import.meta.url;
 const ctx = {};
-vm.runInNewContext(readFileSync(new URL('fechas-2027.js', aca), 'utf8'), ctx);
-const { anio, actualizado, fechas } = ctx.CALENDARIO;
+vm.createContext(ctx);
+for (const a of [2026, 2027]) vm.runInContext(readFileSync(new URL(`fechas-${a}.js`, aca), 'utf8'), ctx);
+for (const { anio, actualizado, fechas } of Object.values(ctx.CALENDARIOS)) {
 
 const esFecha = s => /^\d{4}-\d{2}-\d{2}$/.test(s || '') && !isNaN(Date.parse(s)) && new Date(s).toISOString().startsWith(s);
 const ids = new Set();
@@ -56,3 +57,4 @@ const lineas = [
 ];
 writeFileSync(new URL(`calendario-${anio}.ics`, aca), lineas.map(plegar).join('\r\n') + '\r\n');
 console.log(`calendario-${anio}.ics: ${lineas.filter(l => l === 'BEGIN:VEVENT').length} fechas`);
+}

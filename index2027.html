@@ -5,14 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Calendario Académico 2027</title>
 <meta name="description" content="Calendario académico 2027 de la UNISAL: inscripciones, exámenes, recesos, feriados y eventos, desde la fecha de hoy, con vista de calendario, suscripción y descarga en PDF.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Roboto:wght@400;500;700&display=swap">
 <style>
+/* Montserrat para títulos, meses y botones, y Roboto para el texto: las mismas de unisal.edu.ar */
 :root{color-scheme:light;
  --navy:#2c3e50;--navy2:#34495e;--bar:#ecf0f1;--page:#f5f5f5;--line:#bdc3c7;--hl:#08b4f4;
  --r-ac:#d6eaf8;--r-fe:#ffd9c8;--r-ev:#d5f5e3;
  --k-ac:#34a8e0;--k-fe:#de0513;--k-ev:#38a934}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--page);color:#000;font:700 15px/1.4 Arial,Helvetica,sans-serif;overflow-x:clip}
+body{background:var(--page);color:#000;font:500 15px/1.45 Roboto,Arial,sans-serif;overflow-x:clip}
 button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--hl);outline-offset:2px}
 svg{display:block;flex:none}
@@ -45,7 +48,7 @@ svg{display:block;flex:none}
 main{padding:20px 12px 48px}
 .wrap{max-width:900px;margin:0 auto}
 table.cal{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);box-shadow:0 4px 6px #0000001a;margin-bottom:18px}
-.cal th{background:var(--navy);color:#fff;text-transform:uppercase;font-weight:900;font-size:16px;text-align:center;padding:10px}
+.cal th{background:var(--navy);color:#fff;text-transform:uppercase;font-weight:700;font-size:16px;text-align:center;padding:10px}
 .cal th small{font-weight:400;text-transform:none;color:#d5dde3;margin-left:8px;font-size:13px}
 .cal th.now{background:var(--hl);color:#062433}.cal th.now small{color:#062433}
 .cal th.past{background:#7f8c8d}
@@ -58,7 +61,7 @@ table.cal{width:100%;border-collapse:collapse;background:#fff;border:1px solid v
 .cal tr.dim td{opacity:.55}
 .empty td{background:#fff!important;font-weight:400;color:#4a5866}
 details.past{margin-top:6px}
-details.past summary{list-style:none;cursor:pointer;background:#7f8c8d;color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:46px;text-transform:uppercase;font-weight:900}
+details.past summary{list-style:none;cursor:pointer;background:#7f8c8d;color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:46px;text-transform:uppercase;font-weight:700}
 details.past summary::-webkit-details-marker{display:none}
 details.past summary small{font-weight:400;font-size:13px;text-transform:none}
 details.past summary::after{content:"Ver";font-size:13px;border:1.5px solid #fff;border-radius:3px;padding:3px 10px;text-transform:none;font-weight:700}
@@ -66,15 +69,18 @@ details.past[open] summary::after{content:"Ocultar"}
 details.past[open] summary{margin-bottom:12px}
 .foot{font-weight:400;font-size:13px;color:#4a5866;margin:20px auto 0;max-width:900px;line-height:1.5}
 
-.mstrip{display:flex;gap:4px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px}
-.mstrip button{flex:none;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:3px;background:#fff;cursor:pointer;font-weight:700;color:var(--navy)}
-.mstrip button.old{color:#7f8c8d;border-style:dashed}
-.mstrip button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
-.mhead{background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:6px 6px 6px 12px}
-.mhead h2{margin:0;font-size:17px;font-weight:900}
-.arrows{display:flex;gap:4px}
-.arrows button{width:40px;height:40px;border:1px solid #ffffff66;border-radius:3px;background:transparent;color:#fff;cursor:pointer;font-size:20px;line-height:1}
-.arrows button:disabled{opacity:.35;cursor:default}
+.mhead{background:var(--navy);color:#fff;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:4px}
+.mhead h2{margin:0;font-size:17px;font-weight:700;text-align:center}
+.mhead button{justify-self:start;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:0;border-radius:3px;background:transparent;color:#d5dde3;cursor:pointer;font-size:14px;font-weight:600;text-transform:capitalize}
+.mhead button:last-child{justify-self:end}
+.mhead button svg{transition:transform .2s ease}
+.mhead button:hover{background:#ffffff1f;color:#fff}
+.mhead button:first-child:hover svg{transform:translateX(-3px)}.mhead button:last-child:hover svg{transform:translateX(3px)}
+h1,h2,th,.btn,.seg button,.seg a,.mhead button,.menu a,summary,.leg span,.grid .wd,.cell .d,.chg{font-family:Montserrat,Arial,sans-serif}
+.cal td:first-child{font-weight:700}
+.logo{display:none;background:#fff;padding:14px 16px;justify-content:center}
+.logo img{display:block;width:181px;height:50px}
+.sola .logo{display:flex}
 .grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) repeat(2,minmax(0,.6fr));background:#fff;border-left:1px solid var(--line);box-shadow:0 4px 6px #0000001a}
 .grid .wd{background:var(--navy2);color:#fff;font-size:13px;padding:6px 8px}
 .cell{min-height:104px;border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:5px;display:flex;flex-direction:column;gap:3px;background:#fff;cursor:pointer;text-align:left;font-size:13px}
@@ -91,11 +97,10 @@ span.ev{display:block;font-size:11.5px;line-height:1.25;padding:2px 5px;backgrou
 .chg{display:inline-block;background:var(--navy);color:#fff;font-size:12px;line-height:1.3;padding:1px 7px;border-radius:3px;margin-left:4px}
 .cal tr.r:hover .old{color:#fff}
 .foot p{margin:0 0 10px}
-.btn,.seg button,.seg a,.mstrip button,.arrows button,.menu a{transition:background-color .2s ease,color .2s ease,transform .12s ease}
-.btn:active,.mstrip button:active,.arrows button:active{transform:translateY(1px)}
-.btn:not(.dk):hover,.seg a:not([aria-current]):hover,.seg button[aria-pressed=false]:hover,.mstrip button[aria-pressed=false]:hover{background:#dfe6ea}
+.btn,.seg button,.seg a,.mhead button,.menu a{transition:background-color .2s ease,color .2s ease,transform .12s ease}
+.btn:active,.mhead button:active{transform:translateY(1px)}
+.btn:not(.dk):hover,.seg a:not([aria-current]):hover,.seg button[aria-pressed=false]:hover{background:#dfe6ea}
 .btn.dk:hover{background:var(--navy2)}
-.arrows button:not(:disabled):hover{background:#ffffff26}
 .cell{transition:background-color .2s ease}
 button.cell:hover{background:#f0f6fa}
 @keyframes entra{from{opacity:0;transform:translateY(10px)}}
@@ -115,12 +120,19 @@ details.past[open]>table{animation:entra .4s cubic-bezier(.22,1,.36,1)}
  .cell{min-height:58px;padding:3px}
  span.ev{font-size:0;height:7px;padding:0;border:0}
  .grid .wd{font-size:11px;padding:5px 3px}
- .mstrip{padding-inline:8px}
+ .mhead h2{font-size:15px}.mhead button{padding:0 8px;font-size:13px;gap:5px}
  .foot{padding:0 12px}
+}
+@media(max-width:480px){
+ .tools{display:grid;grid-template-columns:auto auto;justify-content:center;gap:8px;padding-inline:8px}
+ .tools .seg svg{display:none}
+ .tools .seg a,.tools .seg button,.tools .btn{flex:auto;justify-content:center;padding-inline:8px;white-space:nowrap;font-size:13px}
+ .tools .btn{width:100%}
+ .msg{grid-column:1/-1}
 }
 
 /* hojas para el PDF, se arman fuera de la pantalla */
-.ps{background:#fff;display:flex;flex-direction:column;overflow:hidden;font:700 9pt/1.35 Arial,Helvetica,sans-serif;color:#000}
+.ps{background:#fff;display:flex;flex-direction:column;overflow:hidden;font:500 9pt/1.35 Roboto,Arial,sans-serif;color:#000}
 .ps.por{width:210mm;height:297mm;padding:12mm 14mm 10mm}
 .ps.lan{width:297mm;height:210mm;padding:10mm 12mm 8mm}
 .ps .pb{flex:1;min-height:0;overflow:hidden}
@@ -132,7 +144,10 @@ details.past[open]>table{animation:entra .4s cubic-bezier(.22,1,.36,1)}
 .ps table.cal{box-shadow:none;margin-bottom:3.6mm}
 .ps .cal th{padding:1.8mm 2.4mm;font-size:9pt}.ps .cal th small{font-size:7.5pt}
 .ps .cal td{padding:1.6mm 2.4mm;border-width:.25mm}
-.ps .mhead{padding:2.4mm 3mm}.ps .mhead h2{font-size:14pt}.ps .mhead p{margin:0;font-weight:400;font-size:8pt;text-align:right}
+.ps .mhead{display:flex;justify-content:space-between;padding:2.4mm 3mm}
+.ps .plogo{display:block;width:47mm;height:13mm;margin-bottom:4mm}
+.ps.lan .plogo{width:36.2mm;height:10mm;margin-bottom:2.5mm}
+.ps .mhead h2{font-size:14pt}.ps .mhead p{margin:0;font-weight:400;font-size:8pt;text-align:right}
 .ps .grid{box-shadow:none;border-left-width:.25mm}
 .ps .grid .wd{font-size:8pt;padding:1.2mm 2mm}
 .ps .cell{min-height:var(--ch);padding:1.2mm;gap:.7mm;font-size:8pt;border-right-width:.25mm;border-bottom-width:.25mm;cursor:default}
@@ -143,6 +158,7 @@ details.past[open]>table{animation:entra .4s cubic-bezier(.22,1,.36,1)}
 </style>
 </head>
 <body>
+<div class="logo"><img src="logo-unisal.png" alt="UNISAL, Universidad Salesiana" width="398" height="110"></div>
 <header class="tit">
  <h1>Calendario Académico 2027</h1>
  <p id="upd"></p>
@@ -165,7 +181,7 @@ details.past[open]>table{animation:entra .4s cubic-bezier(.22,1,.36,1)}
 <main>
  <div class="wrap" id="view"></div>
  <div class="foot">
-  <p>Los miembros de la comunidad universitaria que profesen el credo católico se ajustarán a los feriados religiosos que fija el calendario nacional. Asimismo, los que profesen la religión judía o islámica tendrán autorización a no asistir en los días de las festividades que autoriza la normativa argentina vigente. Igualmente, quienes fueran de origen armenio quedan autorizados a disponer libremente de los días 24 de abril para poder asistir y participar de las actividades que se realicen en conmemoración de la tragedia que afectó a su comunidad (Ley Nº 26.199). En todos los casos se deberá presentar en Secretaría Académica la documentación que corresponda para justificar las inasistencias.</p>
+  <p id="nota">Los miembros de la comunidad universitaria que profesen el credo católico se ajustarán a los feriados religiosos que fija el calendario nacional. Asimismo, los que profesen la religión judía o islámica tendrán autorización a no asistir en los días de las festividades que autoriza la normativa argentina vigente. Igualmente, quienes fueran de origen armenio quedan autorizados a disponer libremente de los días 24 de abril para poder asistir y participar de las actividades que se realicen en conmemoración de la tragedia que afectó a su comunidad (Ley Nº 26.199). En todos los casos se deberá presentar en Secretaría Académica la documentación que corresponda para justificar las inasistencias.</p>
   <p>El presente calendario podrá actualizarse conforme a las decisiones que se tomen a nivel jurisdiccional y/o las resoluciones que adopten el Consejo Superior y el Rectorado de esta Universidad a lo largo del año 2027.</p>
  </div>
 </main>
@@ -173,6 +189,10 @@ details.past[open]>table{animation:entra .4s cubic-bezier(.22,1,.36,1)}
 <script src="fechas-2027.js"></script>
 <script>
 {
+/* dentro de unisal.edu.ar ya están el logo y la nota de feriados religiosos: se muestran solo si la página se abre sola */
+const SOLA=window.self===window.top;
+document.body.classList.toggle('sola',SOLA);
+document.getElementById('nota').hidden=!SOLA;
 const YEAR=CALENDARIO.anio,ICS_FILE=`calendario-${YEAR}.ics`,ICS_URL=new URL(ICS_FILE,location.href).href;
 const DS=['dom','lun','mar','mié','jue','vie','sáb'],DL=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
 const MS=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
@@ -255,14 +275,15 @@ function gridHtml(k,max,pdf){
   return pdf?`<div class="${cls.join(' ')}">${inner}</div>`:`<button type="button" class="${cls.join(' ')}" data-day="${ISO(c.day)}" aria-label="${long(c.day)}, ${count(c.evs.length)}">${inner}</button>`;
  }).join('')}</div>`;
 }
+const FL=d=>`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" aria-hidden="true"><path d="${d<0?'M15 5l-7 7 7 7':'M9 5l7 7-7 7'}"/></svg>`;
 function viewCal(){
  const ck=Math.min(Math.max(curK(),K0),K1);
  if(st.month===null)st.month=ck;
  const k=st.month,selIn=st.sel&&MK(st.sel.getFullYear(),st.sel.getMonth())===k;
  const sel=selIn?st.sel:(ck===k&&curK()===k?st.today:null);
  const dayEvs=sel?list().filter(e=>e.mode!=='x'&&onDay(e,sel)):[];
- return `<div class="mstrip" role="group" aria-label="Meses, desde el actual">${order().map(x=>`<button type="button" data-month="${x}" class="${x<ck?'old':''}" aria-pressed="${x===k}">${MS[mOf(x)].slice(0,3).toUpperCase()}${yOf(x)!==YEAR?' '+String(yOf(x)).slice(2):''}${x<ck?' · pasó':''}</button>`).join('')}</div>
- <div class="mhead"><h2>${mName(k).toUpperCase()}${yOf(k)===YEAR?' '+YEAR:''}</h2><div class="arrows"><button type="button" data-step="-1" aria-label="Mes anterior"${k<=K0?' disabled':''}>‹</button><button type="button" data-step="1" aria-label="Mes siguiente"${k>=K1?' disabled':''}>›</button></div></div>
+ const paso=(d,x)=>x<K0||x>K1?'<span></span>':`<button type="button" data-step="${d}" aria-label="Ir a ${mName(x)}">${d<0?FL(d):''}<span>${innerWidth<480?MS[mOf(x)].slice(0,3):MS[mOf(x)]}</span>${d>0?FL(d):''}</button>`;
+ return `<div class="mhead">${paso(-1,k-1)}<h2 aria-live="polite">${mName(k).toUpperCase()}${yOf(k)===YEAR?' '+YEAR:''}</h2>${paso(1,k+1)}</div>
  ${gridHtml(k,3,false)}
  ${undated(k).length?`<table class="cal day"><tbody>${undated(k).map(e=>row(e)).join('')}</tbody></table>`:''}
  ${sel?`<table class="cal day" id="dia"><thead><tr><th colspan="2">${long(sel)}</th></tr></thead><tbody>${dayEvs.length?dayEvs.map(e=>row(e)).join(''):'<tr class="empty"><td colspan="2">Sin fechas este día.</td></tr>'}</tbody></table>`:''}`;
@@ -274,15 +295,12 @@ function render(enter){
  LEG.innerHTML=Object.entries(CAT).map(([k,[l,c]])=>`<label style="--k:${c}"><input type="checkbox" data-c="${k}"${st.on[k]?' checked':''}><span>${l}</span></label>`).join('');
  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===st.view));
  V.innerHTML=st.view==='lista'?viewList():viewCal();
- const tira=V.querySelector('.mstrip'),mes=tira&&tira.querySelector('[aria-pressed=true]');
- if(mes)tira.scrollLeft=mes.offsetLeft-tira.offsetLeft-(tira.clientWidth-mes.offsetWidth)/2;
  save();
 }
 LEG.addEventListener('change',e=>{const c=e.target.dataset.c;if(c){st.on[c]=e.target.checked?1:0;render();const f=LEG.querySelector(`[data-c="${c}"]`);if(f)f.focus()}});
 document.querySelector('.seg[role=group]').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(!b)return;st.view=b.dataset.view;try{history.replaceState(null,'','#'+st.view)}catch(_){}render(true)});
 V.addEventListener('click',e=>{
- const mb=e.target.closest('[data-month]');if(mb){st.month=+mb.dataset.month;st.sel=null;render();return}
- const sb=e.target.closest('[data-step]');if(sb){st.month=Math.min(K1,Math.max(K0,st.month+ +sb.dataset.step));st.sel=null;render();return}
+ const sb=e.target.closest('[data-step]');if(sb){st.month=Math.min(K1,Math.max(K0,st.month+ +sb.dataset.step));st.sel=null;render();const f=V.querySelector(`[data-step="${sb.dataset.step}"]`);if(f)f.focus({preventScroll:true});return}
  const db=e.target.closest('[data-day]');if(db){st.sel=P(db.dataset.day);render();const d=document.getElementById('dia');if(d)d.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
 });
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h==='lista'||h==='calendario'){st.view=h;render(true)}});
@@ -311,7 +329,7 @@ const onNames=()=>Object.keys(CAT).filter(k=>st.on[k]);
 const keyPdf=()=>`<div class="leg">${onNames().map(k=>`<span style="--k:${CAT[k][1]}"><i></i>${CAT[k][0]}</span>`).join('')}</div>`;
 function listSheets(h){
  const s=split(),blocks=[];
- blocks.push(`<header class="tit"><h1>Calendario Académico ${YEAR}</h1><p>${document.getElementById('upd').textContent}</p></header>${keyPdf()}`);
+ blocks.push(`<img class="plogo" src="logo-unisal.png" alt=""><header class="tit"><h1>Calendario Académico ${YEAR}</h1><p>${document.getElementById('upd').textContent}</p></header>${keyPdf()}`);
  byMonth(s.later).forEach((x,i)=>{const t=monthTable(x,0,!i);if(i)blocks.push(t);else blocks[0]+=t});
  byMonth(s.past).forEach((x,i)=>blocks.push((i?'':`<table class="cal"><thead><tr><th class="past" colspan="2">Ya pasó</th></tr></thead></table>`)+monthTable(x,1)));
  const out=[];let body=null;
@@ -326,8 +344,8 @@ function calSheets(h){
  const ck=Math.min(Math.max(curK(),K0),K1);
  return order().map(k=>{
   const s=sheet('lan');h.appendChild(s);
-  const rows=cellsOf(k).length/7;s.style.setProperty('--ch',`${(145/rows).toFixed(1)}mm`);
-  s.querySelector('.pb').innerHTML=`<div class="mhead"><h2>${mName(k).toUpperCase()}${yOf(k)===YEAR?' '+YEAR:''}${k<ck?' · YA PASÓ':''}</h2><p>Calendario Académico ${YEAR}<br>${document.getElementById('upd').textContent}</p></div>${gridHtml(k,99,true)}<div class="key">${onNames().map(c=>`<span style="--rc:${CAT[c][2]}"><i></i>${CAT[c][0]}</span>`).join('')}<span style="--rc:var(--hl)"><i></i>Inicio y fin de cuatrimestre</span>${undated(k).map(e=>`<span>${esc(e.raw)}: ${esc(e.t)}</span>`).join('')}</div>`;
+  const rows=cellsOf(k).length/7;s.style.setProperty('--ch',`${(133/rows).toFixed(1)}mm`);
+  s.querySelector('.pb').innerHTML=`<img class="plogo" src="logo-unisal.png" alt=""><div class="mhead"><h2>${mName(k).toUpperCase()}${yOf(k)===YEAR?' '+YEAR:''}${k<ck?' · YA PASÓ':''}</h2><p>Calendario Académico ${YEAR}<br>${document.getElementById('upd').textContent}</p></div>${gridHtml(k,99,true)}<div class="key">${onNames().map(c=>`<span style="--rc:${CAT[c][2]}"><i></i>${CAT[c][0]}</span>`).join('')}<span style="--rc:var(--hl)"><i></i>Inicio y fin de cuatrimestre</span>${undated(k).map(e=>`<span>${esc(e.raw)}: ${esc(e.t)}</span>`).join('')}</div>`;
   /* en papel no hay "+2 más": entra todo, y si hace falta se achica la letra */
   const pb=s.querySelector('.pb');for(let f=6.5;pb.scrollHeight>pb.clientHeight&&f>4.5;){f-=.25;s.style.setProperty('--ef',f+'pt')}
   return s;
@@ -338,6 +356,7 @@ bp.addEventListener('click',async()=>{
  try{
   msg.textContent='Preparando el PDF…';
   await loadLibs();
+  await Promise.all(['600 12px Montserrat','700 12px Montserrat','400 12px Roboto','500 12px Roboto','700 12px Roboto'].map(f=>document.fonts.load(f))).catch(()=>{});
   const land=st.view==='calendario',sh=land?calSheets(h):listSheets(h);
   sh.forEach((s,i)=>s.querySelector('.pn').textContent=`${i+1} de ${sh.length}`);
   const pdf=new window.jspdf.jsPDF({orientation:land?'l':'p',unit:'mm',format:'a4',compress:true});

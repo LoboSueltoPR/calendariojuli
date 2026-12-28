@@ -148,6 +148,20 @@ main{padding:16px 0 8px}
  .barra #upd{text-align:left}
 }
 
+/* lista por día: el día a la izquierda y "hasta el…" contra la actividad */
+.cal td:first-child{width:31%}
+.cuando{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px}
+.tramo{margin-left:auto;text-align:right;font-weight:500}
+.cal .g tr:not(:last-child) td:first-child{border-bottom:0}
+.cal .g tr+tr td:first-child{border-top:0}
+@media(max-width:860px){
+ .barra .seg svg,.barra~main .wd span{display:none}
+ .barra .leg,.barra #upd{grid-column:1/-1;text-align:left}
+}
+@media(max-width:640px){
+ .cal td:first-child{width:38%}
+}
+
 /* hojas para el PDF, se arman fuera de la pantalla */
 .ps{background:#fff;display:flex;flex-direction:column;overflow:hidden;font:500 9pt/1.35 Roboto,Arial,sans-serif;color:#000}
 .ps.por{width:210mm;height:297mm;padding:12mm 14mm 10mm}
@@ -203,21 +217,21 @@ main{padding:16px 0 8px}
 </main>
 
 <!-- al cambiar fechas, subir el número de v para que nadie vea la versión guardada -->
-<script src="fechas-2027.js?v=2"></script>
+<script src="fechas-2027.js?v=3"></script>
 <script>
 {
 const SOLA=window.self===window.top;
 document.body.classList.toggle('sola',SOLA);
 const CALENDARIO=CALENDARIOS[2027];
 const YEAR=CALENDARIO.anio,ICS_FILE=`calendario-${YEAR}.ics`,ICS_URL=new URL(ICS_FILE,location.href).href;
-const DS=['dom','lun','mar','mié','jue','vie','sáb'],DL=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const DL=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
 const MS=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const CAT={ac:['Académico','var(--k-ac)','var(--r-ac)'],fe:['Feriados','var(--k-fe)','var(--r-fe)'],ev:['Eventos','var(--k-ev)','var(--r-ev)']};
 const P=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
 const MK=(y,m)=>y*12+m; /* m de 0 a 11 */
 const MODO={desde:'d',hasta:'h',definir:'x'};
-const EV=CALENDARIO.fechas.map((r,id)=>{const a=P(r.a||r.mes+'-01');return {id,t:r.t,c:r.c,hl:!!r.hl,mode:MODO[r.modo]||'',and:!!r.y,raw:r.cuando||'',a,b:r.b?P(r.b):a,k:MK(a.getFullYear(),a.getMonth()),old:r.antes?{a:P(r.antes.a),b:P(r.antes.b||r.antes.a),mode:r.antes.b?'':MODO[r.modo]||''}:null}});
+const EV=CALENDARIO.fechas.map((r,id)=>{const a=P(r.a||r.mes+'-01');return {id,t:r.t,c:r.c,hl:!!r.hl,mode:MODO[r.modo]||'',and:!!r.y,raw:r.cuando||'',a,b:r.b?P(r.b):a,k:MK(a.getFullYear(),a.getMonth()),k0:MK(a.getFullYear(),a.getMonth()),old:r.antes?{a:P(r.antes.a),b:P(r.antes.b||r.antes.a),mode:r.antes.b?'':MODO[r.modo]||''}:null}});
 const K0=Math.min(...EV.map(e=>e.k)),K1=Math.max(...EV.map(e=>e.k));
 const MONTHS=[];for(let k=K0;k<=K1;k++)MONTHS.push(k);
 const yOf=k=>Math.floor(k/12),mOf=k=>k%12;
@@ -225,8 +239,8 @@ const mName=k=>MS[mOf(k)]+(yOf(k)!==YEAR?' '+yOf(k):'');
 
 const ISO=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const same=(x,y)=>x.getTime()===y.getTime();
-const sd=d=>`${DS[d.getDay()]} ${d.getDate()}`;
-const sdm=d=>`${DS[d.getDay()]} ${d.getDate()}/${d.getMonth()+1}`;
+const sd=d=>`${DL[d.getDay()]}\u00a0${d.getDate()}`; /* el día y el número no se separan al cortar el renglón */
+const sdm=d=>`${sd(d)}/${d.getMonth()+1}`;
 function fd(e){
  if(e.mode==='x')return e.raw||'A definir';
  if(e.mode==='d')return `Desde el ${sd(e.a)}`;
@@ -254,16 +268,31 @@ function split(){
  const T=st.today,c=curK(),L=list();
  /* sigue vigente: lo que todavía no terminó (un "desde" cuenta unas semanas, un "hasta" hasta su día) */
  const ahead=e=>e.mode==='x'?e.k>=c:e.mode==='h'?e.a>=T:endOf(e)>=T;
- const later=L.filter(ahead).map(e=>Object.assign({},e,{k:Math.max(e.k,c)})).sort((x,y)=>(x.k-y.k)||(x.mode==='x')-(y.mode==='x')||(x.a-y.a));
+ const orden=(x,y)=>(x.k-y.k)||(x.mode==='x')-(y.mode==='x')||(x.a-y.a);
+ const later=L.filter(ahead).map(e=>Object.assign({},e,{k:Math.max(e.k,c)})).sort(orden);
  const ids=new Set(later.map(e=>e.id));
- const past=L.filter(e=>!ids.has(e.id));
+ const past=L.filter(e=>!ids.has(e.id)).sort(orden);
  return {later,past};
 }
 const started=()=>st.today>=FIRST; /* antes de que empiece el año no hay "hoy" que marcar */
-const row=(e,dim)=>`<tr class="r ${e.hl?'hl':e.c}${dim?' dim':''}"><td>${fd(e)}${e.old?`<span class="old">antes: ${fd(e.old)}</span>`:''}</td><td>${esc(e.t)}${e.old?' <span class="chg">Cambió</span>':''}</td></tr>`;
+/* el día va una sola vez, a la izquierda, con sus actividades al lado: primero las de ese día y después las que siguen "hasta el…" */
+const raiz=(e,k)=>{if(e.mode==='x')return e.raw||'A definir';const d=e.k0===k?sd(e.a):sdm(e.a);return d[0].toUpperCase()+d.slice(1)};
+const abre=e=>e.mode==='d'&&e.t.startsWith('Inscripción'); /* "desde" de una inscripción: se lee "Apertura inscripción…" */
+function tramo(e){
+ if(e.mode==='x'||abre(e))return '';
+ if(e.mode==='d')return 'en adelante';
+ if(e.mode==='h')return 'último día';
+ if(same(e.a,e.b))return '';
+ return (e.and?'y ':'hasta el ')+(e.a.getMonth()===e.b.getMonth()?sd(e.b):sdm(e.b));
+}
+const row=(e,dia,dim)=>{const h=tramo(e);return `<tr class="r ${e.hl?'hl':e.c}${dim?' dim':''}"><td><div class="cuando">${dia?`<span>${esc(dia)}</span>`:''}${h?`<span class="tramo">${h}</span>`:''}</div>${e.old?`<span class="old">antes: ${fd(e.old)}</span>`:''}</td><td>${abre(e)?'Apertura i'+esc(e.t.slice(1)):esc(e.t)}${e.old?' <span class="chg">Cambió</span>':''}</td></tr>`};
+function porDia(arr,k,dim){
+ const m=new Map();arr.forEach(e=>{const d=raiz(e,k);if(!m.has(d))m.set(d,[]);m.get(d).push(e)});
+ return [...m].map(([d,es])=>`<tbody class="g">${es.sort((x,y)=>same(y.a,y.b)-same(x.a,x.b)).map((e,i)=>row(e,i?'':d,dim)).join('')}</tbody>`).join('');
+}
 const byMonth=arr=>{const m=new Map();arr.forEach(e=>{if(!m.has(e.k))m.set(e.k,[]);m.get(e.k).push(e)});return [...m.entries()].sort((a,b)=>a[0]-b[0])};
 const count=n=>`${n} ${n===1?'fecha':'fechas'}`;
-const monthTable=([k,arr],dim,first)=>`<table class="cal"><thead><tr><th colspan="2"${dim?' class="past"':''}>${mName(k)}${first&&started()?`<small>Hoy es ${long(st.today)}</small>`:''}</th></tr></thead><tbody>${arr.map(e=>row(e,dim)).join('')}</tbody></table>`;
+const monthTable=([k,arr],dim,first)=>`<table class="cal"><thead><tr><th colspan="2"${dim?' class="past"':''}>${mName(k)}${first&&started()?`<small>Hoy es ${long(st.today)}</small>`:''}</th></tr></thead>${porDia(arr,k,dim)}</table>`;
 function viewList(){
  const s=split();
  return (s.later.length?byMonth(s.later).map((x,i)=>monthTable(x,0,!i)).join(''):`<table class="cal"><thead><tr><th colspan="2">${started()?`Hoy es ${long(st.today)}`:YEAR}</th></tr></thead><tbody><tr class="empty"><td colspan="2">No quedan fechas de lo que elegiste en este calendario.</td></tr></tbody></table>`)+(s.past.length?`<details class="past"><summary><span>Ya pasó <small>${count(s.past.length)}, hasta el ${long(add(st.today,-1))}</small></span></summary>${byMonth(s.past).map(x=>monthTable(x,1)).join('')}</details>`:'');
@@ -280,10 +309,10 @@ function cellsOf(k){
  return cells;
 }
 const undated=k=>list().filter(e=>e.mode==='x'&&e.k===k);
-const WD=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+const WD=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
 function gridHtml(k,max,pdf){
  const T=st.today;
- return `<div class="grid">${WD.map(w=>`<div class="wd">${w}</div>`).join('')}${cellsOf(k).map(c=>{
+ return `<div class="grid">${WD.map(w=>`<div class="wd">${w.slice(0,3)}<span>${w.slice(3)}</span></div>`).join('')}${cellsOf(k).map(c=>{
   if(!c)return `<div class="cell out"></div>`;
   const cls=['cell'];if(c.day<T)cls.push('past');if(!pdf&&same(c.day,T))cls.push('today');if(!pdf&&st.sel&&same(c.day,st.sel))cls.push('sel');
   const shown=c.evs.slice(0,max),rest=c.evs.length-shown.length;
@@ -301,8 +330,8 @@ function viewCal(){
  const paso=(d,x)=>x<K0||x>K1?'<span></span>':`<button type="button" data-step="${d}" aria-label="Ir a ${mName(x)}">${d<0?FL(d):''}<span>${innerWidth<480?MS[mOf(x)].slice(0,3):MS[mOf(x)]}</span>${d>0?FL(d):''}</button>`;
  return `<div class="mhead">${paso(-1,k-1)}<h2 aria-live="polite">${mName(k).toUpperCase()}${yOf(k)===YEAR?' '+YEAR:''}</h2>${paso(1,k+1)}</div>
  ${gridHtml(k,3,false)}
- ${undated(k).length?`<table class="cal day"><tbody>${undated(k).map(e=>row(e)).join('')}</tbody></table>`:''}
- ${sel?`<table class="cal day" id="dia"><thead><tr><th colspan="2">${long(sel)}</th></tr></thead><tbody>${dayEvs.length?dayEvs.map(e=>row(e)).join(''):'<tr class="empty"><td colspan="2">Sin fechas este día.</td></tr>'}</tbody></table>`:''}`;
+ ${undated(k).length?`<table class="cal day">${porDia(undated(k),k)}</table>`:''}
+ ${sel?`<table class="cal day" id="dia"><thead><tr><th colspan="2">${long(sel)}</th></tr></thead>${dayEvs.length?porDia(dayEvs,k):'<tbody><tr class="empty"><td colspan="2">Sin fechas este día.</td></tr></tbody>'}</table>`:''}`;
 }
 
 const V=document.getElementById('view'),LEG=document.getElementById('leg');

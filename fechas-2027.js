@@ -13,14 +13,14 @@
 var CALENDARIOS = typeof CALENDARIOS === 'undefined' ? {} : CALENDARIOS;
 CALENDARIOS[2027] = {
   anio: 2027,
-  actualizado: '2026-12-16',
+  actualizado: '2026-12-28',
   estado: 'borrador', /* dejar en '' cuando la universidad lo apruebe */
   fechas: [
     /* ENERO */
     {id:'ano-nuevo', t:'Año Nuevo', c:'fe', a:'2027-01-01'},
 
     /* FEBRERO */
-    {id:'insc-finales-feb', t:'Inscripción a exámenes finales', c:'ac', modo:'desde', a:'2027-02-01'},
+    {id:'insc-finales-feb', t:'Inscripción a exámenes finales - 1º llamado', c:'ac', modo:'desde', a:'2027-02-01'},
     {id:'equivalencias-1c', t:'Pedido de Equivalencias 1º Cuatrimestre', c:'ac', a:'2027-02-01', b:'2027-03-05'},
     {id:'convocatoria-proyectos', t:'Convocatoria abierta para la presentación de proyectos integrados de Extensión e Investigación', c:'ac', a:'2027-02-01', b:'2027-02-28'},
     {id:'carnaval-1', t:'Carnaval', c:'fe', a:'2027-02-08'},
@@ -39,7 +39,7 @@ CALENDARIOS[2027] = {
     {id:'ingresante-1c', t:'Semana del Ingresante', c:'ac', a:'2027-03-01', b:'2027-03-05'},
     {id:'inicio-1c', t:'Inicio 1º Cuatrimestre', c:'ac', hl:1, a:'2027-03-08'},
     {id:'ca-psico-03', t:'Reunión Consejo Académico Facultad de Psicología', c:'ac', a:'2027-03-09'},
-    {id:'cierre-insc', t:'Cierre de inscripciones 2026 (sujeto a cupo)', c:'ac', a:'2027-03-12'},
+    {id:'cierre-insc', t:'Cierre de inscripciones 2027 (sujeto a cupo)', c:'ac', a:'2027-03-12'},
     {id:'ca-sociales-03', t:'Reunión Consejo Académico Facultad de Ciencias Sociales', c:'ac', a:'2027-03-15'},
     {id:'ca-derecho-03', t:'Reunión Consejo Académico Facultad de Derecho', c:'ac', a:'2027-03-18'},
     {id:'colacion-1', t:'Colación de Grado', c:'ac', a:'2027-03-18'},
@@ -137,14 +137,14 @@ CALENDARIOS[2027] = {
     {id:'logoterapia', t:'Encuentro Federal de Logoterapia y perspectivas afines', c:'ev', a:'2027-11-04', b:'2027-11-06'},
     {id:'unicom', t:'UNICOM', c:'ev', a:'2027-11-08'},
     {id:'ca-psico-11', t:'Reunión Consejo Académico Facultad de Psicología', c:'ac', a:'2027-11-09'},
-    {id:'insc-finales-nov-2', t:'Inscripción a exámenes finales - 2º llamado', c:'ac', modo:'desde', a:'2027-11-10'},
+    {id:'insc-finales-nov-1', t:'Inscripción a exámenes finales - 1º llamado', c:'ac', modo:'desde', a:'2027-11-10'},
     {id:'regularidad-2c', t:'Carga de regularidad 2º Cuatrimestre', c:'ac', modo:'hasta', a:'2027-11-13'},
     {id:'ca-sociales-11', t:'Reunión Consejo Académico Facultad de Ciencias Sociales', c:'ac', a:'2027-11-15'},
     {id:'ca-derecho-11', t:'Reunión Consejo Académico Facultad de Derecho', c:'ac', a:'2027-11-18'},
     {id:'fin-2c', t:'Finalización 2º Cuatrimestre', c:'ac', hl:1, a:'2027-11-19'},
     {id:'cs-11', t:'Reunión Consejo Superior', c:'ac', a:'2027-11-19'},
     {id:'soberania', t:'Día de la Soberanía Nacional', c:'fe', a:'2027-11-20'},
-    {id:'insc-finales-nov-1', t:'Inscripción a exámenes finales - 1º llamado', c:'ac', modo:'desde', a:'2027-11-22'},
+    {id:'insc-finales-nov-2', t:'Inscripción a exámenes finales - 2º llamado', c:'ac', modo:'desde', a:'2027-11-22'},
     {id:'finales-nov-1', t:'Nov-Dic 1º llamado - Exámenes finales', c:'ac', a:'2027-11-25', b:'2027-12-14'},
     {id:'no-docente', t:'Día del No Docente Universitario (día laborable)', c:'ev', a:'2027-11-26'},
     {id:'territoriales-der-soc', t:'Experiencias territoriales para estudiantes de la Facultad de Derecho y Facultad de Ciencias Sociales (optativo)', c:'ev', modo:'definir', mes:'2027-11', cuando:'A definir'},

@@ -7,11 +7,11 @@ const aca = import.meta.url;
 const ctx = {};
 vm.createContext(ctx);
 for (const a of [2027]) vm.runInContext(readFileSync(new URL(`fechas-${a}.js`, aca), 'utf8'), ctx);
-for (const { anio, actualizado, fechas } of Object.values(ctx.CALENDARIOS)) {
+for (const { anio, actualizado, fechas: todas } of Object.values(ctx.CALENDARIOS)) {
 
 const esFecha = s => /^\d{4}-\d{2}-\d{2}$/.test(s || '') && !isNaN(Date.parse(s)) && new Date(s).toISOString().startsWith(s);
 const ids = new Set();
-for (const f of fechas) {
+for (const f of todas) {
   const mal = m => { throw new Error(`${f.id || f.t}: ${m}`); };
   if (!f.id || ids.has(f.id)) mal('id vacío o repetido');
   ids.add(f.id);
@@ -21,6 +21,8 @@ for (const f of fechas) {
   if (f.b && !esFecha(f.b)) mal(`fecha inválida: ${f.b}`);
   if (f.b && f.b < f.a) mal('termina antes de empezar');
 }
+
+const fechas = todas.filter(f => !f.oculto);
 
 const CAT = { ac: 'Académico', fe: 'Feriado', ev: 'Evento' };
 const PRE = { desde: 'Desde hoy: ', hasta: 'Último día: ' };

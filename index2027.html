@@ -148,10 +148,7 @@ main{padding:16px 0 8px}
  .barra #upd{text-align:left}
 }
 
-/* lista por día: el día a la izquierda y "hasta el…" contra la actividad */
-.cal td:first-child{width:31%}
-.cuando{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px}
-.tramo{margin-left:auto;text-align:right;font-weight:500}
+/* lista por día: el día va una vez, sin línea entre sus actividades */
 .cal .g tr:not(:last-child) td:first-child{border-bottom:0}
 .cal .g tr+tr td:first-child{border-top:0}
 @media(max-width:860px){
@@ -159,7 +156,7 @@ main{padding:16px 0 8px}
  .barra .leg,.barra #upd{grid-column:1/-1;text-align:left}
 }
 @media(max-width:640px){
- .cal td:first-child{width:38%}
+ .cal td:first-child{width:36%}
 }
 
 /* hojas para el PDF, se arman fuera de la pantalla */
@@ -217,7 +214,7 @@ main{padding:16px 0 8px}
 </main>
 
 <!-- al cambiar fechas, subir el número de v para que nadie vea la versión guardada -->
-<script src="fechas-2027.js?v=3"></script>
+<script src="fechas-2027.js?v=4"></script>
 <script>
 {
 const SOLA=window.self===window.top;
@@ -231,7 +228,7 @@ const P=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
 const MK=(y,m)=>y*12+m; /* m de 0 a 11 */
 const MODO={desde:'d',hasta:'h',definir:'x'};
-const EV=CALENDARIO.fechas.map((r,id)=>{const a=P(r.a||r.mes+'-01');return {id,t:r.t,c:r.c,hl:!!r.hl,mode:MODO[r.modo]||'',and:!!r.y,raw:r.cuando||'',a,b:r.b?P(r.b):a,k:MK(a.getFullYear(),a.getMonth()),k0:MK(a.getFullYear(),a.getMonth()),old:r.antes?{a:P(r.antes.a),b:P(r.antes.b||r.antes.a),mode:r.antes.b?'':MODO[r.modo]||''}:null}});
+const EV=CALENDARIO.fechas.filter(r=>!r.oculto).map((r,id)=>{const a=P(r.a||r.mes+'-01');return {id,t:r.t,c:r.c,hl:!!r.hl,mode:MODO[r.modo]||'',and:!!r.y,fin:r.fin||'',raw:r.cuando||'',a,b:r.b?P(r.b):a,k:MK(a.getFullYear(),a.getMonth()),k0:MK(a.getFullYear(),a.getMonth()),old:r.antes?{a:P(r.antes.a),b:P(r.antes.b||r.antes.a),mode:r.antes.b?'':MODO[r.modo]||''}:null}});
 const K0=Math.min(...EV.map(e=>e.k)),K1=Math.max(...EV.map(e=>e.k));
 const MONTHS=[];for(let k=K0;k<=K1;k++)MONTHS.push(k);
 const yOf=k=>Math.floor(k/12),mOf=k=>k%12;
@@ -275,17 +272,18 @@ function split(){
  return {later,past};
 }
 const started=()=>st.today>=FIRST; /* antes de que empiece el año no hay "hoy" que marcar */
-/* el día va una sola vez, a la izquierda, con sus actividades al lado: primero las de ese día y después las que siguen "hasta el…" */
+/* el día va una sola vez, a la izquierda, con sus actividades al lado: primero las de ese día y después las que siguen "(hasta el…)" */
 const raiz=(e,k)=>{if(e.mode==='x')return e.raw||'A definir';const d=e.k0===k?sd(e.a):sdm(e.a);return d[0].toUpperCase()+d.slice(1)};
-const abre=e=>e.mode==='d'&&e.t.startsWith('Inscripción'); /* "desde" de una inscripción: se lee "Apertura inscripción…" */
-function tramo(e){
- if(e.mode==='x'||abre(e))return '';
- if(e.mode==='d')return 'en adelante';
- if(e.mode==='h')return 'último día';
- if(same(e.a,e.b))return '';
- return (e.and?'y ':'hasta el ')+(e.a.getMonth()===e.b.getMonth()?sd(e.b):sdm(e.b));
+/* un "desde" ya tiene el día a la izquierda: se lee "Apertura inscripción…" o "Inicio receso…" */
+const texto=e=>e.mode==='d'?(e.t.startsWith('Inscripción')?'Apertura ':'Inicio ')+e.t[0].toLowerCase()+e.t.slice(1):e.t;
+const hastaDia=e=>`${sd(e.b)} de ${MS[e.b.getMonth()]}`;
+function fin(e){
+ if(e.mode==='h')return '(último día)';
+ if(e.mode||e.and||e.fin==='no'||same(e.a,e.b))return '';
+ if(e.fin==='entre')return `(entre el ${e.a.getDate()} y ${e.b.getDate()} de ${MS[e.b.getMonth()]})`;
+ return `(${e.fin==='al'?'al':'hasta el'} ${hastaDia(e)})`;
 }
-const row=(e,dia,dim)=>{const h=tramo(e);return `<tr class="r ${e.hl?'hl':e.c}${dim?' dim':''}"><td><div class="cuando">${dia?`<span>${esc(dia)}</span>`:''}${h?`<span class="tramo">${h}</span>`:''}</div>${e.old?`<span class="old">antes: ${fd(e.old)}</span>`:''}</td><td>${abre(e)?'Apertura i'+esc(e.t.slice(1)):esc(e.t)}${e.old?' <span class="chg">Cambió</span>':''}</td></tr>`};
+const row=(e,dia,dim)=>{const f=fin(e);return `<tr class="r ${e.hl?'hl':e.c}${dim?' dim':''}"><td>${esc(dia)}${dia&&e.and?` y ${sd(e.b)}`:''}${e.old?`<span class="old">antes: ${fd(e.old)}</span>`:''}</td><td>${esc(texto(e))}${f?' '+f:''}${e.old?' <span class="chg">Cambió</span>':''}</td></tr>`};
 function porDia(arr,k,dim){
  const m=new Map();arr.forEach(e=>{const d=raiz(e,k);if(!m.has(d))m.set(d,[]);m.get(d).push(e)});
  return [...m].map(([d,es])=>`<tbody class="g">${es.sort((x,y)=>same(y.a,y.b)-same(x.a,x.b)).map((e,i)=>row(e,i?'':d,dim)).join('')}</tbody>`).join('');

@@ -17,7 +17,7 @@ var CALENDARIOS = typeof CALENDARIOS === 'undefined' ? {} : CALENDARIOS;
 CALENDARIOS[2027] = {
   anio: 2027,
   actualizado: '2026-12-29',
-  estado: 'borrador', /* dejar en '' cuando la universidad lo apruebe */
+  estado: '', /* 'borrador' mientras la universidad no lo apruebe */
   fechas: [
     /* ENERO */
     {id:'ano-nuevo', t:'Año Nuevo', c:'fe', a:'2027-01-01'},
